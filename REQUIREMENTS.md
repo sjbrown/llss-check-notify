@@ -43,6 +43,8 @@ The app shows exactly one notification and updates it in place. When several thi
 - **Swiping any other headline** hides it only until the next scheduled check time. This applies even when paused or logged out, although no check runs. After the last check of the day, the notification stays until swiped, and a swiped one returns at the next day’s first check.
 - **Sound isn’t relied on,** because instructors can’t hear a phone in a pocket. It’s allowed if Android needs it to show the notification on the lock screen.
 
+![Lock screen mockups: no new changes, calendar changed, changed then lost connection, connection failure, login failed, paused](docs/mockups/lock-screens.png)
+
 ## State transitions
 
 The app tracks three things: its mode, whether a calendar change is unseen, and whether the connection is working. The priority table above turns those into one headline.
@@ -98,6 +100,10 @@ Because these are separate, losing the connection never clears a change the inst
 
 ## App screens
 
+The [mockups](docs/mockups/README.md) show intent, not exact Android styling. Where they differ from the text, the text wins.
+
+![App mockups: disclaimer, portal login, setup guide, home, schedule](docs/mockups/app-screens.png)
+
 ### First run
 
 1. **Disclaimer:** the user must accept it to continue. It says the app is an aid that can fail, and that checking the calendar remains their responsibility.
@@ -124,6 +130,8 @@ The log shows the request and response behind the current status, so users can s
 - **Secrets:** usernames, passwords, cookies and login tokens are removed before anything is written to the log. Nothing else is removed.
 - **Privacy:** saved pages can contain client names, which are kept. The app never sends the log anywhere itself.
 - **How long it’s kept:** 2 days of check results, plus any older check the current status depends on. Full pages are kept only for the latest check, failures, and the before and after of each change. Older entries are deleted automatically.
+
+![Log mockups: list of checks, and the detail of one check](docs/mockups/log-screens.png)
 
 ## Done when
 
