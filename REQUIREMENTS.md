@@ -4,7 +4,7 @@
 
 With gloves on, an instructor presses the phone’s side button and sees whether their calendar has changed, and whether the app is still working.
 
-Instructors released from lineup must check the staff portal calendar 5 minutes before each hour. If they have work, they must be at lineup in uniform or call the office immediately. Lineup Watch checks the calendar for them and shows the result on the lock screen.
+Instructors released from lineup must check the staff portal calendar 5 minutes before each hour. If they have work, they must be at lineup in uniform or call the office immediately. LineupWatch checks the calendar for them and shows the result on the lock screen.
 
 - **Users:** 10–15 instructors at one ski school. The school has cleared the policy question.
 - **Phone:** Pixel 8a is the target. Choices should carry over to other Android phones where possible.
@@ -137,7 +137,7 @@ The log shows the request and response behind the current status, so users can s
 
 Each test runs on a Pixel 8a with the default schedule and the phone locked.
 
-1. Over a full 6-to-4 day in a pocket, a calendar change made before :54 shows on the lock screen by :56.
+1. Over a full 7-to-4 day in a pocket, a calendar change made before :54 shows on the lock screen by :56.
 2. Airplane mode from :53 shows “Last 2 connections failed” by :56. The next successful check clears it.
 3. A change followed by airplane mode keeps “Calendar changed” as the headline, with the failure in the smaller text.
 4. A day that starts with work already on the calendar alerts at the first check. A day with no work doesn’t.
