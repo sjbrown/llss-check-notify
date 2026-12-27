@@ -1,4 +1,4 @@
-# Lineup Watch: v1 requirements
+# LineupWatch: v1 requirements
 
 ## Goal and scope
 
@@ -9,15 +9,14 @@ Instructors released from lineup must check the staff portal calendar 5 minutes 
 - **Users:** 10–15 instructors at one ski school. The school has cleared the policy question.
 - **Phone:** Pixel 8a is the target. Choices should carry over to other Android phones where possible.
 - **Source:** the instructor’s own daily calendar at https://staffportal.mtnhub.io/calendar/daily, behind a username and password.
-- **Name:** “Lineup Watch” is a working title.
 
 **The most important rule:** silence must never look like “no work”. The time of the last successful check stays visible, so an old time warns the instructor to check for themselves.
 
 ## Checking the calendar
 
-By default, the app checks today’s calendar 10 times an hour, every day, from 6:00 am to 4:01 pm.
+By default, the app checks today’s calendar 10 times an hour, every day, from 7:00 am to 4:01 pm.
 
-- **Minutes:** :54, :55, :56, :57, :58, :59, :00, :01, :29 and :30. The first check is at 6:00 am. The last two are at 4:00 and 4:01 pm.
+- **Minutes:** :54, :55, :56, :57, :58, :59, :00, :01, :29 and :30. The first check is at 7:00 am. The last two are at 4:00 and 4:01 pm.
 - **Stagger:** each phone picks a random delay of 0–45 seconds once and keeps it. Checks stay a minute apart, and phones don’t all reach the portal at once.
 - **Today only:** tomorrow’s calendar is ignored.
 - **What counts as a change:** any calendar entry added, edited or cancelled. Page noise such as timestamps, layout and the date rolling over is ignored.
@@ -32,7 +31,7 @@ The app shows exactly one notification and updates it in place. When several thi
 
 | Priority | Headline | Shown when | Smaller text | Tap opens |
 | --- | --- | --- | --- | --- |
-| 1 | Paused until tomorrow | The user paused for the day | Tap to open app | App |
+| 1 | Paused until tomorrow | The user paused for the day | Tap to make changes | App |
 | 2 | Calendar changed, 9:56 | A change hasn’t been swiped or tapped yet | Last checked 9:57 | Portal calendar |
 | 3 | Login failed, open app | The portal rejected the password | Last checked 9:30 | App |
 | 4 | Last 2 connections failed | Two or more checks in a row failed | Last checked 9:30 | Portal calendar |
