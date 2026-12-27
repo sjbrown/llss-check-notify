@@ -50,41 +50,50 @@ The app tracks three things: its mode, whether a calendar change is unseen, and 
 
 ### App mode
 
-![Diagram: The app checks only in one of its five modes (App modes)](images/chart-0084a951a0a1f036.png)
+```mermaid
+stateDiagram-v2
+    state "Off hours" as OffHours
+    state "Login stopped" as LoginStopped
+    [*] --> Setup
+    Setup --> Checking: test seen
+    Checking --> OffHours: hours end
+    OffHours --> Checking: hours start
+    Checking --> LoginStopped: password rejected
+    LoginStopped --> Checking: login works
+    Checking --> Paused: Pause tapped
+    Paused --> Checking: first check next morning, or Resume tapped
+```
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Setup · Accept, log in, test
-+ Checking (highlighted) · Checks run on schedule
-+ Off hours · No checks until 6 am
-+ Login stopped · No checks until login works
-+ Paused · No checks, no alerts
-+ Setup → Checking: test seen
-+ Checking → Off hours: hours end
-+ Off hours → Checking: hours start
-+ Checking → Login stopped: password rejected
-+ Login stopped → Checking: login works · Pause tapped
-+ Checking → Paused
-+ Paused → Checking: first check next morning, or Resume tapped
+Checks run only in the Checking mode.
 
 Pause also works from Off hours and Login stopped. Resume returns to whichever mode applies at that moment, so pausing doesn’t clear a login problem.
 
 ### Calendar alert and connection
 
-![Diagram: Calendar alerts and connection health are tracked separately (Calendar alert and connection states)](images/chart-ffa5d9a464f667a7.png)
+**Calendar alert**
 
-+ Calendar alert
-  + Nothing new · No alert to show
-  + Change unseen (highlighted) · Another change updates the time
-+ Connection
-  + Connected · Last check worked
-  + One failure · Headline stays as it was
-  + Failing (highlighted) · Until a check succeeds
-+ Nothing new → Change unseen: change found, or work at first check
-+ Change unseen → Nothing new: swiped or tapped, or the first check of a new day finds no work
-+ Connected → One failure: check fails
-+ One failure → Failing: check fails
-+ Connected ← One failure, Failing: check succeeds
+```mermaid
+stateDiagram-v2
+    state "Nothing new" as NothingNew
+    state "Change unseen" as ChangeUnseen
+    [*] --> NothingNew
+    NothingNew --> ChangeUnseen: change found, or work at first check
+    ChangeUnseen --> ChangeUnseen: another change updates the time
+    ChangeUnseen --> NothingNew: swiped or tapped, or first check of a new day finds no work
+```
+
+**Connection**
+
+```mermaid
+stateDiagram-v2
+    state "One failure (headline unchanged)" as OneFailure
+    [*] --> Connected
+    Connected --> OneFailure: check fails
+    OneFailure --> Failing: check fails
+    OneFailure --> Connected: check succeeds
+    Failing --> Failing: check fails
+    Failing --> Connected: check succeeds
+```
 
 Because these are separate, losing the connection never clears a change the instructor hasn’t seen.
 
@@ -145,4 +154,3 @@ Each test runs on a Pixel 8a with the default schedule and the phone locked.
 - **Portal pages:** design needs saved copies of the daily page with client names removed, one empty and one with work. It also needs to know how long a login lasts.
 - **Distribution:** how 10–15 people install and update the app.
 - **Disclaimer:** final wording, and who approves it.
-- **Code:** the app needs its own repository.
