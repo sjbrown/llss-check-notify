@@ -1,0 +1,10 @@
+{
+  "name": "lineup-watch-mockups",
+  "private": true,
+  "scripts": { "generate": "node generate.js" },
+  "dependencies": {
+    "@fontsource/roboto": "^5.0.0",
+    "material-symbols": "^0.51.0",
+    "playwright": "^1.50.0"
+  }
+}
