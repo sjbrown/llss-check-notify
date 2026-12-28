@@ -58,6 +58,7 @@ A full login, as captured:
 
 - **How long a login lasts:** the access token works for 5 days (`expires_in` 432000). There is no refresh token.
 - **Wrong password:** step 3 returns HTTP 400, with `data-error-code="wrong-email-credentials"` in the page.
+- **Rejected token:** the calendar API returns HTTP 500, not 401, with `errors[0].extensions.code` set to `UNAUTHENTICATED`. Tested with two made-up tokens. A real token that has expired should give the same code, but that is **unproven**.
 - **No CAPTCHA** appeared. Auth0 can add one at any time if logins look suspicious.
 - **Auth0 session cookie:** it lasts 72 hours, less than the token. In the capture, the portal started several logins at once, and Auth0 asked for the password again seconds after accepting it. The app doesn’t rely on this cookie.
 
@@ -66,7 +67,7 @@ A full login, as captured:
 The app keeps the access token and the password, and throws the cookies away after each login.
 
 1. **Use the saved token** while it has more than a day left.
-2. **Log in with the saved password** when less than a day is left, or when the API rejects the token. That is about one login every four days.
+2. **Log in with the saved password** when less than a day is left, or when the API answers `UNAUTHENTICATED`. The app looks for that code before the HTTP status, because the status alone looks like a server fault. That is about one login every four days.
 3. **Ask the user** if Auth0 shows anything unexpected, such as a CAPTCHA. The app opens the real login page inside the app, and the user finishes there.
 
 Renewing a day early means a failed connection during login does no harm: the old token still works for that check.
@@ -198,7 +199,7 @@ Instructors download an APK and install it themselves. Nothing updates automatic
 | What | How |
 | --- | --- |
 | Decisions: every row of the headline table, first check, pause, swipe | Unit tests on `core` |
-| Portal: success, wrong password, expired token, GraphQL error, timeout, unexpected page | A fake server with invented data |
+| Portal: success, wrong password, rejected token (HTTP 500 with `UNAUTHENTICATED`), other HTTP 500, GraphQL error, timeout, unexpected page | A fake server with invented data |
 | Log has no secrets | Run every portal test, then search the saved log for the test username, password, cookies and tokens |
 | Alarms, lock screen, a full day in a pocket | By hand on a Pixel 8a |
 
@@ -222,5 +223,4 @@ No real capture is committed to this repository, because it is public and the ca
 
 Save them from Firefox as a HAR file, then run `python3 tools/redact_har.py capture.har` and share only the `.redacted.har` file it writes.
 
-1. **A day off**, and **a working day with nothing assigned**. Use the arrows on the portal’s daily calendar to reach them.
-2. **A rejected token:** what the API returns for one.
+- **A day off**, and **a working day with nothing assigned**. Use the arrows on the portal’s daily calendar to reach them.
