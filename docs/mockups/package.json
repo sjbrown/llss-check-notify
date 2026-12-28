@@ -1,5 +1,5 @@
 {
-  "name": "lineup-watch-mockups",
+  "name": "lineupwatch-mockups",
   "private": true,
   "scripts": { "generate": "node generate.js" },
   "dependencies": {
