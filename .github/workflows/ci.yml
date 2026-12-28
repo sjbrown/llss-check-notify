@@ -70,9 +70,11 @@ jobs:
           target: google_apis
           arch: x86_64
           script: ./gradlew connectedDebugAndroidTest
-      - name: Upload test reports
-        if: failure()
+      - name: Upload test results
+        if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: emulator-reports
-          path: "*/build/reports/androidTests/"
+          name: emulator-results
+          path: |
+            */build/reports/androidTests/
+            */build/outputs/androidTest-results/
