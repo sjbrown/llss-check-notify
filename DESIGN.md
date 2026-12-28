@@ -2,7 +2,7 @@
 
 How the app meets [REQUIREMENTS.md](REQUIREMENTS.md). If they disagree, the requirements win, except where [Changes needed to the requirements](#changes-needed-to-the-requirements) says otherwise.
 
-**Status:** draft. Items marked **Open** need an answer; items marked **Unproven** need a test or a capture.
+**Status:** draft. Items marked **Unproven** need a test or a capture.
 
 ## Summary
 
@@ -54,7 +54,7 @@ Example with invented data, cut down to the fields that matter:
 
 ## Getting a login
 
-**Open: login method.** The design assumes:
+The app logs in again by itself:
 
 1. **Use the saved access token** while it is valid.
 2. **Renew silently** with the saved Auth0 cookies when it is about to expire, or once if the API rejects it.
@@ -170,13 +170,15 @@ The decision code is one function: **old state + event → new state**. Events a
 | `app` | Alarms, notification, database (Room), encryption, screens (Jetpack Compose) |
 | `replay` | Command-line tool that reads a downloaded log and repeats each decision using `core` |
 
-**Open: oldest Android version.** The design assumes Android 14, which every Pixel 8a has.
+The oldest supported version is Android 14. The baseline phone is the Pixel 8a, which shipped with it.
 
 ## Distribution
 
-**Open.** The design assumes Google Play internal testing: people are invited by email and updates arrive automatically. It needs a paid Play developer account. The alternative is an APK that instructors install and update themselves.
+Instructors download an APK and install it themselves. Nothing updates automatically, so each person installs new versions by hand over the old one.
 
-For an APK, Google is bringing in developer verification for apps installed outside Play. Reports say it goes worldwide during 2027, with a free account type for a small number of devices. Check the current rules before choosing an APK.
+- **Signing:** every version must be signed with the same key. If the key is lost, everyone has to uninstall and set up again. The key is kept out of the repository and backed up.
+- **Alarm permission:** outside Play, the app can use the permission meant for alarm apps (`USE_EXACT_ALARM`), which needs no step from the user.
+- **Developer verification:** Google is rolling out checks on apps installed outside Play, and plans to extend them worldwide in 2027. Without registration, each instructor would go through a longer install with a 24-hour wait. Google offers a [limited distribution account](https://developer.android.com/developer-verification/guides) for small groups. Its device limit is reported as 50, up from 20. **Unproven:** confirm the limit and register before the first release.
 
 ## Testing
 
@@ -200,7 +202,6 @@ No real capture is committed to this repository, because it is public and the ca
 
 ## Changes needed to the requirements
 
-- **Hours:** the default start is 7:00 am, but “Done when” test 1 still says “6-to-4 day” and the mockups show 6 am.
 - **Portal pages:** log wording about pages and page source should refer to the portal’s response, because there is no HTML page.
 - **Login failed:** this headline should also cover logins that need the user, such as a CAPTCHA, and not only a rejected password.
 

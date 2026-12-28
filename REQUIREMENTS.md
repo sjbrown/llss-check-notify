@@ -129,7 +129,7 @@ The log shows the request and response behind the current status, so users can s
 
 Each test runs on a Pixel 8a with the default schedule and the phone locked.
 
-1. Over a full 6-to-4 day in a pocket, a calendar change made before :54 shows on the lock screen by :56.
+1. Over a full 7-to-4 day in a pocket, a calendar change made before :54 shows on the lock screen by :56.
 2. Airplane mode from :53 shows “Last 2 connections failed” by :56. The next successful check clears it.
 3. A change followed by airplane mode keeps “Calendar changed” as the headline, with the failure in the smaller text.
 4. A day that starts with work already on the calendar alerts at the first check. A day with no work doesn’t.
@@ -151,5 +151,4 @@ Each test runs on a Pixel 8a with the default schedule and the phone locked.
 ## Open for the design stage
 
 - **Portal pages:** design needs saved copies of the daily page with client names removed, one empty and one with work. It also needs to know how long a login lasts.
-- **Distribution:** how 10–15 people install and update the app.
 - **Disclaimer:** final wording, and who approves it.
