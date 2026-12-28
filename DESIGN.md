@@ -26,9 +26,9 @@ Taken from browser captures and the portal’s own JavaScript, December 2026.
 1. `employeesFromUser { id }` gives the instructor’s employee ID. The portal uses the first one. The app fetches it at login and saves it.
 2. `AvailabilitiesAndShifts` takes the employee ID and a `from` and `to` time, and returns two lists:
    - `shiftsOfEmployee`: the work on the calendar. Each has an ID, start, end, label, location and, for lessons, a group and its guests.
-   - `availabilitiesOfEmployee`: when the instructor said they can work.
+   - `availabilitiesOfEmployee`: blocks of the day with a type, such as “Adult Groups”, “Late Start”, “Sick” or “Day Off”.
 
-The portal sets `from` and `to` to the start and end of today in the device’s time zone, sent as UTC. The app does the same.
+The portal sets `from` and `to` to the start and end of today in the device’s time zone, sent as UTC. The app does the same. In the capture, the calendar request took 3 seconds.
 
 Example with invented data, cut down to the fields that matter:
 
@@ -46,29 +46,40 @@ Example with invented data, cut down to the fields that matter:
 
 ### Logging in
 
-- The portal uses Auth0’s authorization code flow with PKCE. It asks for no refresh token.
-- When its access token expires, it asks Auth0 for a new one using the Auth0 session cookie (`prompt=none`).
-- **How long a login lasts:** the session cookie is set for 72 hours. Auth0 restarts that clock on each renewal, up to a maximum set by the portal’s owner. The access token’s lifetime is **unproven**.
-- **Wrong password:** HTTP 400, with `data-error-code="wrong-email-credentials"` in the page.
-- The captured login page showed no CAPTCHA. Auth0 can add one at any time if logins look suspicious.
+A full login, as captured:
+
+| Step | Request | Answer |
+| --- | --- | --- |
+| 1 | `GET /authorize` with a PKCE challenge and a random `state` | 302 to `/u/login?state=…`, sets cookies |
+| 2 | `GET /u/login` | 200, a form with `state`, `username` and `password` |
+| 3 | `POST /u/login` with those three fields | 302 to `/authorize/resume` |
+| 4 | `GET /authorize/resume` | 302 to `staffportal.mtnhub.io/?code=…&state=…` |
+| 5 | `POST /oauth/token` with the code and PKCE verifier | 200 with an access token |
+
+- **How long a login lasts:** the access token works for 5 days (`expires_in` 432000). There is no refresh token.
+- **Wrong password:** step 3 returns HTTP 400, with `data-error-code="wrong-email-credentials"` in the page.
+- **No CAPTCHA** appeared. Auth0 can add one at any time if logins look suspicious.
+- **Auth0 session cookie:** it lasts 72 hours, less than the token. In the capture, the portal started several logins at once, and Auth0 asked for the password again seconds after accepting it. The app doesn’t rely on this cookie.
 
 ## Getting a login
 
-The app logs in again by itself:
+The app keeps the access token and the password, and throws the cookies away after each login.
 
-1. **Use the saved access token** while it is valid.
-2. **Renew silently** with the saved Auth0 cookies when it is about to expire, or once if the API rejects it.
-3. **Log in with the saved password** if Auth0 says the session is over. One attempt only.
-4. **Ask the user** if Auth0 shows anything unexpected, such as a CAPTCHA. The app opens the real login page inside the app, and the user finishes there.
+1. **Use the saved token** while it has more than a day left.
+2. **Log in with the saved password** when less than a day is left, or when the API rejects the token. That is about one login every four days.
+3. **Ask the user** if Auth0 shows anything unexpected, such as a CAPTCHA. The app opens the real login page inside the app, and the user finishes there.
+
+Renewing a day early means a failed connection during login does no harm: the old token still works for that check.
 
 | Login result | Effect |
 | --- | --- |
 | Token received | The check continues |
 | `wrong-email-credentials` | Login stopped, no more attempts |
 | CAPTCHA, extra step, blocked account or unrecognized page | Login stopped, no more attempts |
-| No network, timeout or Auth0 server error | Failed check, tried again next time |
+| No network, timeout or Auth0 server error | Use the old token if it still works. Otherwise a failed check, tried again next time. |
+| Token received, but the API rejects it too | Failed check. No new login for an hour, so the app can’t log in every minute. |
 
-The username, password, cookies and token are encrypted with a key held in Android Keystore. Android cloud backup is turned off for the whole app.
+The username, password and token are encrypted with a key held in Android Keystore. Android cloud backup is turned off for the whole app.
 
 ## One check
 
@@ -85,15 +96,15 @@ All of these must be true:
 
 - HTTP 200 with valid JSON
 - no `errors` in the answer (GraphQL can report errors with HTTP 200)
-- `shiftsOfEmployee` is present and is a list
-- every shift has an ID, start and end
+- `shiftsOfEmployee` and `availabilitiesOfEmployee` are both present and are lists
+- every item has an ID, start and end
 - the employee ID is known
 
 Everything else is a failed check. An empty list is “no work” only after all five pass.
 
 ### What counts as a change
 
-Any material change to the work on the calendar counts. Shifts are matched by ID, and shifts and guests are sorted, so order doesn’t matter.
+Any material change to the calendar counts. Items are matched by ID and sorted, so order doesn’t matter.
 
 | Compared | Not compared |
 | --- | --- |
@@ -101,11 +112,13 @@ Any material change to the work on the calendar counts. Shifts are matched by ID
 | Start and end | `__typename` and response headers |
 | Label and location | Color and other display settings |
 | Lesson name, group, activity and level | Guest birthdays |
-| Guest added, removed or swapped, or their ability level changed | The instructor’s own availability |
+| Guest added, removed or swapped, or their ability level changed | |
 | Whether the lesson was booked with this instructor by request | |
+| Availability block added or removed, or its time or type changed | |
 
 - **Stand-by Pay** is treated like any other shift, so it also counts as work at the first check.
-- **Availability** is left out because it is what the instructor offered, not work assigned.
+- **Availability** changes count, because these blocks are on the calendar and can say things like “Late Start”. A block alone is not work, so it doesn’t alert at the first check.
+- **Days off, unproven:** the portal has a location called “Day Off”. If a day off is sent as a shift there, it must not count as work at the first check. A capture of a day off will show this.
 
 The first successful check of the day has no earlier check to compare with, so it alerts if there is any work. “Day” is the phone’s local date.
 
@@ -135,7 +148,7 @@ One saved record holds everything the notification needs:
 | Setup done | Setup mode |
 | Paused until (date) | Paused mode |
 | Login stopped | Login stopped mode |
-| Last successful check: time, date and shifts | “Last checked”, and the next comparison |
+| Last successful check: time, date and calendar | “Last checked”, and the next comparison |
 | Unseen change: time and check ID | “Calendar changed” |
 | Failures in a row | “Last 2 connections failed” |
 | Hidden until (time) | Swiped notifications |
@@ -207,11 +220,7 @@ No real capture is committed to this repository, because it is public and the ca
 
 ## Captures still needed
 
-Save them from Firefox as a HAR file, then run `python3 tools/redact_har.py capture.har` and share only the `.redacted.har` file it writes. The script also reports which of the first five it found.
+Save them from Firefox as a HAR file, then run `python3 tools/redact_har.py capture.har` and share only the `.redacted.har` file it writes.
 
-1. **Token response:** `POST https://mtnhub.us.auth0.com/oauth/token`. The important part is `expires_in`.
-2. **Successful login:** the chain of requests after a correct password, including the redirects.
-3. **Employee ID:** the `EmployeesFromUser` request and response.
-4. **Shift request body:** the `AvailabilitiesAndShifts` request. The capture so far has only its response.
-5. **A day with no work.**
-6. **An expired token:** what the API returns for one.
+1. **A day off**, and **a working day with nothing assigned**. Use the arrows on the portal’s daily calendar to reach them.
+2. **A rejected token:** what the API returns for one.
