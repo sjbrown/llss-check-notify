@@ -207,7 +207,7 @@ No real capture is committed to this repository, because it is public and the ca
 
 ## Captures still needed
 
-Replace passwords, tokens, cookies and codes before sharing any of these.
+Save them from Firefox as a HAR file, then run `python3 tools/redact_har.py capture.har` and share only the `.redacted.har` file it writes. The script also reports which of the first five it found.
 
 1. **Token response:** `POST https://mtnhub.us.auth0.com/oauth/token`. The important part is `expires_in`.
 2. **Successful login:** the chain of requests after a correct password, including the redirects.
