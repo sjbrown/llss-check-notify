@@ -1,0 +1,216 @@
+# LineupWatch: v1 design
+
+How the app meets [REQUIREMENTS.md](REQUIREMENTS.md). If they disagree, the requirements win, except where [Changes needed to the requirements](#changes-needed-to-the-requirements) says otherwise.
+
+**Status:** draft. Items marked **Open** need an answer; items marked **Unproven** need a test or a capture.
+
+## Summary
+
+- The portal is a JavaScript app with no useful HTML. LineupWatch skips the page and makes the same API request the page makes.
+- Each scheduled minute, an alarm wakes the app. It fetches today’s shifts, compares them with the last successful check, saves the result, and redraws one notification.
+- Anything other than a complete, valid answer from the portal counts as a failure, never as “no work”.
+- All decisions are made in plain Kotlin with no Android code, so a downloaded log can be replayed on a computer.
+
+## How the portal works
+
+Taken from browser captures and the portal’s own JavaScript, December 2026.
+
+| Part | What it is |
+| --- | --- |
+| `staffportal.mtnhub.io` | Angular app: static files only |
+| `api.mtnhub.io` | GraphQL API: `POST /` with `Authorization: Bearer <access token>` |
+| `mtnhub.us.auth0.com` | Auth0 hosted login |
+
+### Reading the calendar
+
+1. `employeesFromUser { id }` gives the instructor’s employee ID. The portal uses the first one. The app fetches it at login and saves it.
+2. `AvailabilitiesAndShifts` takes the employee ID and a `from` and `to` time, and returns two lists:
+   - `shiftsOfEmployee`: the work on the calendar. Each has an ID, start, end, label, location and, for lessons, a group and its guests.
+   - `availabilitiesOfEmployee`: when the instructor said they can work.
+
+The portal sets `from` and `to` to the start and end of today in the device’s time zone, sent as UTC. The app does the same.
+
+Example with invented data, cut down to the fields that matter:
+
+```json
+{"data": {"shiftsOfEmployee": [
+  {"id": "1001", "start": "2026-12-27T15:30:00.000Z", "end": "2026-12-27T16:30:00.000Z",
+   "label": "Stand-by Pay", "activitysession": null, "worklocation": {"id": "7"}},
+  {"id": "1002", "start": "2026-12-27T16:30:00.000Z", "end": "2026-12-27T21:30:00.000Z",
+   "label": null, "worklocation": {"id": "7"},
+   "activitysession": {"group": {"id": "2001",
+     "variant": {"name": "Adult Group Ski - Beginner Package Full Day"},
+     "activity": {"id": "897"}}}}
+]}}
+```
+
+### Logging in
+
+- The portal uses Auth0’s authorization code flow with PKCE. It asks for no refresh token.
+- When its access token expires, it asks Auth0 for a new one using the Auth0 session cookie (`prompt=none`).
+- **How long a login lasts:** the session cookie is set for 72 hours. Auth0 restarts that clock on each renewal, up to a maximum set by the portal’s owner. The access token’s lifetime is **unproven**.
+- **Wrong password:** HTTP 400, with `data-error-code="wrong-email-credentials"` in the page.
+- The captured login page showed no CAPTCHA. Auth0 can add one at any time if logins look suspicious.
+
+## Getting a login
+
+**Open: login method.** The design assumes:
+
+1. **Use the saved access token** while it is valid.
+2. **Renew silently** with the saved Auth0 cookies when it is about to expire, or once if the API rejects it.
+3. **Log in with the saved password** if Auth0 says the session is over. One attempt only.
+4. **Ask the user** if Auth0 shows anything unexpected, such as a CAPTCHA. The app opens the real login page inside the app, and the user finishes there.
+
+| Login result | Effect |
+| --- | --- |
+| Token received | The check continues |
+| `wrong-email-credentials` | Login stopped, no more attempts |
+| CAPTCHA, extra step, blocked account or unrecognized page | Login stopped, no more attempts |
+| No network, timeout or Auth0 server error | Failed check, tried again next time |
+
+The username, password, cookies and token are encrypted with a key held in Android Keystore. Android cloud backup is turned off for the whole app.
+
+## One check
+
+1. The alarm fires. The app first sets the next alarm, so a crash can’t end the chain.
+2. If the mode is Paused, Login stopped or Off hours, skip to step 6. No request is sent.
+3. Get a login, then request today’s shifts. The whole check has 15 seconds.
+4. Validate the answer.
+5. Compare it with the last successful check, and save the log entry and new state in one database transaction.
+6. Redraw the notification.
+
+### What counts as a successful check
+
+All of these must be true:
+
+- HTTP 200 with valid JSON
+- no `errors` in the answer (GraphQL can report errors with HTTP 200)
+- `shiftsOfEmployee` is present and is a list
+- every shift has an ID, start and end
+- the employee ID is known
+
+Everything else is a failed check. An empty list is “no work” only after all five pass.
+
+### What counts as a change
+
+Any material change to the work on the calendar counts. Shifts are matched by ID, and shifts and guests are sorted, so order doesn’t matter.
+
+| Compared | Not compared |
+| --- | --- |
+| Shift added or removed, including “Stand-by Pay” | Order of shifts or guests |
+| Start and end | `__typename` and response headers |
+| Label and location | Color and other display settings |
+| Lesson name, group, activity and level | Guest birthdays |
+| Guest added, removed or swapped, or their ability level changed | The instructor’s own availability |
+| Whether the lesson was booked with this instructor by request | |
+
+- **Stand-by Pay** is treated like any other shift, so it also counts as work at the first check.
+- **Availability** is left out because it is what the instructor offered, not work assigned.
+
+The first successful check of the day has no earlier check to compare with, so it alerts if there is any work. “Day” is the phone’s local date.
+
+### Guest privacy
+
+Spotting a swapped guest needs guest names, so the app downloads them, and they appear in the log as the requirements allow. The portal’s own request also downloads birthdays. The app leaves those out, because GraphQL lets it ask for only the fields it compares.
+
+## Waking up on time
+
+| Choice | Reason |
+| --- | --- |
+| One exact alarm at a time (`setExactAndAllowWhileIdle`) | Fires while the phone is asleep. Each alarm sets the next one. |
+| Battery set to Unrestricted | Lets the app use the network while the phone is asleep |
+| Short foreground service for each check | Keeps the phone awake for up to 15 seconds. It uses the app’s one notification, so no second one appears. |
+| Alarms continue when paused or logged out | A swiped notification must return at the next scheduled time |
+
+Alarms are set again after a restart, an app update, a clock or time zone change, and a change to the alarm permission.
+
+**Unproven:** Android limits how often alarms can wake a sleeping phone, and the app needs eight in eight minutes. This is the biggest technical risk, so it is tested first on a Pixel 8a. If alarms arrive late, the fallback is `setAlarmClock`, which is meant for alarm clocks and shows an alarm icon.
+
+## State
+
+One saved record holds everything the notification needs:
+
+| Field | Used for |
+| --- | --- |
+| Setup done | Setup mode |
+| Paused until (date) | Paused mode |
+| Login stopped | Login stopped mode |
+| Last successful check: time, date and shifts | “Last checked”, and the next comparison |
+| Unseen change: time and check ID | “Calendar changed” |
+| Failures in a row | “Last 2 connections failed” |
+| Hidden until (time) | Swiped notifications |
+| Schedule and stagger | Next alarm |
+
+Off hours is worked out from the schedule and isn’t saved. The headline is worked out from this record each time and isn’t saved either.
+
+The decision code is one function: **old state + event → new state**. Events are check finished, swiped, tapped, paused, resumed, logged in, schedule changed and alarm fired.
+
+## Notification
+
+- One notification ID, always updated in place.
+- One channel at default importance, because Android can hide silent notifications on the lock screen.
+- Marked public, so its text shows on a locked screen.
+- Routine updates are silent. A new change may sound or vibrate, depending on the phone’s settings.
+- Swipes and taps carry the ID of the change that was on screen. If a newer change arrived in the meantime, it stays unseen.
+- A tap goes through the app, which marks the change as seen and then opens the portal in the browser. The browser has its own login.
+
+## Log
+
+- Stored in the same database as the state. Cleaned up after each check using the limits in the requirements.
+- **Page received** shows the shifts as a list. **View source** shows the JSON.
+- **Secrets are removed before saving.** That covers the `Authorization`, `Cookie` and `Set-Cookie` headers, the login form, tokens, and login codes in URLs. The failed login page repeats the username, so the saved username and password are also searched for and removed from every body.
+- **Download log** saves one JSON file through Android’s file picker.
+
+## Code layout
+
+| Module | Contents |
+| --- | --- |
+| `core` | Schedule, validation, comparison, state, headline. Plain Kotlin, no Android. |
+| `portal` | Auth0 login and GraphQL requests. Plain Kotlin with OkHttp. |
+| `app` | Alarms, notification, database (Room), encryption, screens (Jetpack Compose) |
+| `replay` | Command-line tool that reads a downloaded log and repeats each decision using `core` |
+
+**Open: oldest Android version.** The design assumes Android 14, which every Pixel 8a has.
+
+## Distribution
+
+**Open.** The design assumes Google Play internal testing: people are invited by email and updates arrive automatically. It needs a paid Play developer account. The alternative is an APK that instructors install and update themselves.
+
+For an APK, Google is bringing in developer verification for apps installed outside Play. Reports say it goes worldwide during 2027, with a free account type for a small number of devices. Check the current rules before choosing an APK.
+
+## Testing
+
+| What | How |
+| --- | --- |
+| Decisions: every row of the headline table, first check, pause, swipe | Unit tests on `core` |
+| Portal: success, wrong password, expired token, GraphQL error, timeout, unexpected page | A fake server with invented data |
+| Log has no secrets | Run every portal test, then search the saved log for the test username, password, cookies and tokens |
+| Alarms, lock screen, a full day in a pocket | By hand on a Pixel 8a |
+
+No real capture is committed to this repository, because it is public and the captures contain guest details and session cookies.
+
+## Build order
+
+1. **Alarm test:** a tiny app that only records when alarms fire and whether the network works, on a locked Pixel 8a for a day.
+2. **Login test:** log in, renew and read shifts from a computer, using `portal`.
+3. `core`, with its tests.
+4. Checks, notification and state on the phone.
+5. Screens and log.
+6. A full-day trial with one or two instructors, then everyone.
+
+## Changes needed to the requirements
+
+- **Hours:** the default start is 7:00 am, but “Done when” test 1 still says “6-to-4 day” and the mockups show 6 am.
+- **Portal pages:** log wording about pages and page source should refer to the portal’s response, because there is no HTML page.
+- **Login failed:** this headline should also cover logins that need the user, such as a CAPTCHA, and not only a rejected password.
+
+## Captures still needed
+
+Replace passwords, tokens, cookies and codes before sharing any of these.
+
+1. **Token response:** `POST https://mtnhub.us.auth0.com/oauth/token`. The important part is `expires_in`.
+2. **Successful login:** the chain of requests after a correct password, including the redirects.
+3. **Employee ID:** the `EmployeesFromUser` request and response.
+4. **Shift request body:** the `AvailabilitiesAndShifts` request. The capture so far has only its response.
+5. **A day with no work.**
+6. **An expired token:** what the API returns for one.
