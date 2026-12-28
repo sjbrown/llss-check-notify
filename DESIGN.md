@@ -133,7 +133,8 @@ Spotting a swapped guest needs guest names, so the app downloads them, and they 
 | --- | --- |
 | One exact alarm at a time (`setExactAndAllowWhileIdle`) | Fires while the phone is asleep. Each alarm sets the next one. |
 | Battery set to Unrestricted | Lets the app use the network while the phone is asleep |
-| Short foreground service for each check | Keeps the phone awake for up to 15 seconds. It uses the app’s one notification, so no second one appears. |
+| Short foreground service for each check | Stops Android from ending the app mid-check. It uses the app’s one notification, so no second one appears. |
+| Wake lock of up to 20 seconds | Keeps the processor awake during the check. A foreground service alone doesn’t. |
 | Alarms continue when paused or logged out | A swiped notification must return at the next scheduled time |
 
 Alarms are set again after a restart, an app update, a clock or time zone change, and a change to the alarm permission.
@@ -182,6 +183,7 @@ The decision code is one function: **old state + event → new state**. Events a
 | `core` | Schedule, validation, comparison, state, headline. Plain Kotlin, no Android. |
 | `portal` | Auth0 login and GraphQL requests. Plain Kotlin with OkHttp. |
 | `app` | Alarms, notification, database (Room), encryption, screens (Jetpack Compose) |
+| `alarmtest` | Throwaway [alarm test app](alarmtest/README.md), removed once it has answered its question |
 | `replay` | Command-line tool that reads a downloaded log and repeats each decision using `core` |
 
 The oldest supported version is Android 14. The baseline phone is the Pixel 8a, which shipped with it.
@@ -203,12 +205,14 @@ Instructors download an APK and install it themselves. Nothing updates automatic
 | Log has no secrets | Run every portal test, then search the saved log for the test username, password, cookies and tokens |
 | Alarms, lock screen, a full day in a pocket | By hand on a Pixel 8a |
 
+GitHub Actions builds the apps and runs the unit tests, lint and an emulator test on every push. The debug APK is attached to each run.
+
 No real capture is committed to this repository, because it is public and the captures contain guest details and session cookies. If the portal changes and a new capture is needed, save a HAR file from Firefox, run `python3 tools/redact_har.py capture.har`, and share only the `.redacted.har` file.
 
 ## Build order
 
-1. **Alarm test:** a tiny app that only records when alarms fire and whether the network works, on a locked Pixel 8a for a day.
-2. **Login test:** log in, renew and read shifts from a computer, using `portal`.
+1. **Alarm test:** a [tiny app](alarmtest/README.md) that only records when alarms fire and whether the network works, on a locked Pixel 8a for a day and a night.
+2. **Login test:** log in and read shifts from a computer, using `portal`.
 3. `core`, with its tests.
 4. Checks, notification and state on the phone.
 5. Screens and log.
