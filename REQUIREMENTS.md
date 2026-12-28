@@ -150,5 +150,4 @@ Each test runs on a Pixel 8a with the default schedule and the phone locked.
 
 ## Open for the design stage
 
-- **Portal pages:** design needs saved copies of the daily page with client names removed, one empty and one with work. It also needs to know how long a login lasts.
 - **Disclaimer:** final wording, and who approves it.

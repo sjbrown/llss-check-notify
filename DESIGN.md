@@ -2,7 +2,7 @@
 
 How the app meets [REQUIREMENTS.md](REQUIREMENTS.md). If they disagree, the requirements win, except where [Changes needed to the requirements](#changes-needed-to-the-requirements) says otherwise.
 
-**Status:** draft. Items marked **Unproven** need a test or a capture.
+**Status:** draft. Items marked **Unproven** need a test.
 
 ## Summary
 
@@ -118,8 +118,8 @@ Any material change to the calendar counts. Items are matched by ID and sorted, 
 | Availability block added or removed, or its time or type changed | |
 
 - **Stand-by Pay** is treated like any other shift, so it also counts as work at the first check.
-- **Availability** changes count, because these blocks are on the calendar and can say things like “Late Start”. A block alone is not work, so it doesn’t alert at the first check.
-- **Days off, unproven:** the portal has a location called “Day Off”. If a day off is sent as a shift there, it must not count as work at the first check. A capture of a day off will show this.
+- **Availability** changes count, because these blocks can say things like “Late Start” or “Day Off”. A block alone is not work, so it doesn’t alert at the first check.
+- **Days off** arrive as a “Day Off” availability block with an empty list of shifts. A working day with nothing assigned looks the same with other block types. Neither alerts at the first check.
 
 The first successful check of the day has no earlier check to compare with, so it alerts if there is any work. “Day” is the phone’s local date.
 
@@ -203,7 +203,7 @@ Instructors download an APK and install it themselves. Nothing updates automatic
 | Log has no secrets | Run every portal test, then search the saved log for the test username, password, cookies and tokens |
 | Alarms, lock screen, a full day in a pocket | By hand on a Pixel 8a |
 
-No real capture is committed to this repository, because it is public and the captures contain guest details and session cookies.
+No real capture is committed to this repository, because it is public and the captures contain guest details and session cookies. If the portal changes and a new capture is needed, save a HAR file from Firefox, run `python3 tools/redact_har.py capture.har`, and share only the `.redacted.har` file.
 
 ## Build order
 
@@ -218,9 +218,3 @@ No real capture is committed to this repository, because it is public and the ca
 
 - **Portal pages:** log wording about pages and page source should refer to the portal’s response, because there is no HTML page.
 - **Login failed:** this headline should also cover logins that need the user, such as a CAPTCHA, and not only a rejected password.
-
-## Captures still needed
-
-Save them from Firefox as a HAR file, then run `python3 tools/redact_har.py capture.har` and share only the `.redacted.har` file it writes.
-
-- **A day off**, and **a working day with nothing assigned**. Use the arrows on the portal’s daily calendar to reach them.
