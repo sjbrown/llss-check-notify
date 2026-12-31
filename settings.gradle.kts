@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "LineupWatch"
-include(":alarmtest")
+include(":core", ":portal", ":app", ":alarmtest")

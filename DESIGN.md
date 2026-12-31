@@ -1,6 +1,6 @@
 # LineupWatch: v1 design
 
-How the app meets [REQUIREMENTS.md](REQUIREMENTS.md). If they disagree, the requirements win, except where [Changes needed to the requirements](#changes-needed-to-the-requirements) says otherwise.
+How the app meets [REQUIREMENTS.md](REQUIREMENTS.md). If they disagree, the requirements win.
 
 **Status:** draft. Items marked **Unproven** need a test.
 
@@ -77,7 +77,7 @@ Renewing a day early means a failed connection during login does no harm: the ol
 | Token received | The check continues |
 | `wrong-email-credentials` | Login stopped, no more attempts |
 | CAPTCHA, extra step, blocked account or unrecognized page | Login stopped, no more attempts |
-| No network, timeout or Auth0 server error | Use the old token if it still works. Otherwise a failed check, tried again next time. |
+| No network, timeout or Auth0 server error | Use the old token if it still works. Otherwise a failed check, tried again next time. Once the password has been sent, it isn’t sent again in the same check. |
 | Token received, but the API rejects it too | Failed check. No new login for an hour, so the app can’t log in every minute. |
 
 The username, password and token are encrypted with a key held in Android Keystore. Android cloud backup is turned off for the whole app.
@@ -98,7 +98,7 @@ All of these must be true:
 - HTTP 200 with valid JSON
 - no `errors` in the answer (GraphQL can report errors with HTTP 200)
 - `shiftsOfEmployee` and `availabilitiesOfEmployee` are both present and are lists
-- every item has an ID, start and end
+- every item has its own ID, a start and an end
 - the employee ID is known
 
 Everything else is a failed check. An empty list is “no work” only after all five pass.
@@ -113,7 +113,7 @@ Any material change to the calendar counts. Items are matched by ID and sorted, 
 | Start and end | `__typename` and response headers |
 | Label and location | Color and other display settings |
 | Lesson name, group, activity and level | Guest birthdays |
-| Guest added, removed or swapped, or their ability level changed | |
+| Guest added, removed or swapped, or their ability level for that lesson’s sport changed | |
 | Whether the lesson was booked with this instructor by request | |
 | Availability block added or removed, or its time or type changed | |
 
@@ -198,18 +198,18 @@ The decision code is one function: **old state + event → new state**. Events a
 ## Log
 
 - Stored in the same database as the state. Cleaned up after each check using the limits in the requirements.
-- **Page received** shows the shifts as a list. **View source** shows the JSON.
-- **Secrets are removed before saving.** That covers the `Authorization`, `Cookie` and `Set-Cookie` headers, the login form, tokens, and login codes in URLs. The failed login page repeats the username, so the saved username and password are also searched for and removed from every body.
+- **Response received** shows the shifts as a list. **View source** shows the JSON.
+- **Secrets are removed before saving.** That covers the `Authorization`, `Cookie` and `Set-Cookie` headers, the login form, the token response, and login codes in URLs. The failed login page repeats the username, so every known secret is also searched for and removed from every address, header and body.
 - **Download log** saves one JSON file through Android’s file picker.
 
 ## Code layout
 
 | Module | Contents |
 | --- | --- |
-| `core` | Schedule, validation, comparison, state, headline. Plain Kotlin, no Android. |
+| `core` | Schedule, validation, comparison, state, headline. Plain Kotlin, no Android. So far: validation and comparison. |
 | `portal` | Auth0 login and GraphQL requests. Plain Kotlin with OkHttp. |
-| `app` | Alarms, notification, database (Room), encryption, screens (Jetpack Compose) |
-| `alarmtest` | Throwaway [alarm test app](alarmtest/README.md), removed once it has answered its question |
+| `app` | Alarms, notification, database (Room), encryption, screens (Jetpack Compose). So far: disclaimer, login and today’s calendar. Nothing but the accepted disclaimer is saved. |
+| `alarmtest` | Throwaway [alarm test app](alarmtest/README.md), kept until the network retries are proven |
 | `replay` | Command-line tool that reads a downloaded log and repeats each decision using `core` |
 
 The oldest supported version is Android 14. The baseline phone is the Pixel 8a, which shipped with it.
@@ -238,13 +238,8 @@ No real capture is committed to this repository, because it is public and the ca
 ## Build order
 
 1. **Alarm test:** done. See [the results](#what-the-alarm-test-showed).
-2. **Login test:** log in and read shifts from a computer, using `portal`.
-3. `core`, with its tests.
+2. **Login test:** log in and read today’s shifts on a phone, using the first version of the app. Built, but not yet tried against the real portal.
+3. The rest of `core`, with its tests.
 4. Checks, notification and state on the phone.
 5. Screens and log.
 6. A full-day trial with one or two instructors, then everyone.
-
-## Changes needed to the requirements
-
-- **Portal pages:** log wording about pages and page source should refer to the portal’s response, because there is no HTML page.
-- **Login failed:** this headline should also cover logins that need the user, such as a CAPTCHA, and not only a rejected password.

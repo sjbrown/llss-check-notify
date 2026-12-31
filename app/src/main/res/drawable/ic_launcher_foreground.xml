@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- A calendar with a check mark. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M40,34h4v5h20v-5h4v5h6v35h-40v-35h6zM38,48v22h32v-22z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51,67l-7,-7l2.8,-2.8l4.2,4.2l9.2,-9.2l2.8,2.8z" />
+</vector>
