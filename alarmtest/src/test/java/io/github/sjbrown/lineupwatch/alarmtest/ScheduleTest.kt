@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScheduleTest {
-    private fun at(time: String) = ZonedDateTime.parse("2027-01-09T$time-07:00[America/Edmonton]")
+    private fun at(time: String) = ZonedDateTime.parse("2027-01-09T$time-07:00[America/Denver]")
 
     @Test
     fun `an hour has the ten default minutes`() {
@@ -38,7 +38,7 @@ class ScheduleTest {
 
     @Test
     fun `keeps to the clock when daylight saving starts`() {
-        val before = ZonedDateTime.parse("2027-03-14T01:59:00-07:00[America/Edmonton]")
+        val before = ZonedDateTime.parse("2027-03-14T01:59:00-07:00[America/Denver]")
         val next = Schedule.nextAfter(before)
         assertEquals(before.plusMinutes(1), next)
         assertEquals(3, next.hour)

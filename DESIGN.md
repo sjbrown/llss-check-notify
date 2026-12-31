@@ -86,7 +86,7 @@ The username, password and token are encrypted with a key held in Android Keysto
 
 1. The alarm fires. The app first sets the next alarm, so a crash can’t end the chain.
 2. If the mode is Paused, Login stopped or Off hours, skip to step 6. No request is sent.
-3. Get a login, then request today’s shifts. The whole check has 15 seconds.
+3. Get a login, then request today’s shifts. See [the time limit](#time-limit-for-a-check).
 4. Validate the answer.
 5. Compare it with the last successful check, and save the log entry and new state in one database transaction.
 6. Redraw the notification.
@@ -123,6 +123,8 @@ Any material change to the calendar counts. Items are matched by ID and sorted, 
 
 The first successful check of the day has no earlier check to compare with, so it alerts if there is any work. “Day” is the phone’s local date.
 
+All times use the phone’s clock and time zone. Alberta stopped changing its clocks in 2026, so a device with old time zone data shows portal times an hour early. The test phone was correct.
+
 ### Guest privacy
 
 Spotting a swapped guest needs guest names, so the app downloads them, and they appear in the log as the requirements allow. The portal’s own request also downloads birthdays. The app leaves those out, because GraphQL lets it ask for only the fields it compares.
@@ -134,12 +136,36 @@ Spotting a swapped guest needs guest names, so the app downloads them, and they 
 | One exact alarm at a time (`setExactAndAllowWhileIdle`) | Fires while the phone is asleep. Each alarm sets the next one. |
 | Battery set to Unrestricted | Lets the app use the network while the phone is asleep |
 | Short foreground service for each check | Stops Android from ending the app mid-check. It uses the app’s one notification, so no second one appears. |
-| Wake lock of up to 20 seconds | Keeps the processor awake during the check. A foreground service alone doesn’t. |
+| Wake lock of up to 50 seconds | Keeps the processor awake during the check. A foreground service alone doesn’t. |
 | Alarms continue when paused or logged out | A swiped notification must return at the next scheduled time |
 
 Alarms are set again after a restart, an app update, a clock or time zone change, and a change to the alarm permission.
 
-**Unproven:** Android limits how often alarms can wake a sleeping phone, and the app needs eight in eight minutes. This is the biggest technical risk, so it is tested first on a Pixel 8a. If alarms arrive late, the fallback is `setAlarmClock`, which is meant for alarm clocks and shows an alarm icon.
+### What the alarm test showed
+
+A Pixel 8a on Android 17 ran the test app for 23 hours, on December 28 and 29, 2026.
+
+| | Phone in deep sleep | Otherwise |
+| --- | --- | --- |
+| Alarms | 84 | 154 |
+| Missed | 0 | 0 |
+| Longest delay | 0.9 s | 1.2 s |
+| Requests that failed | 22 | 0 |
+
+- **Alarms work as designed.** The `setAlarmClock` fallback isn’t needed.
+- **The network is the weak point.** All 22 failures were between 10:54 am and 3:56 pm, in clusters. The longest run was 10 in a row. Every :54 to :01 window still had at least one success.
+- **Deep sleep doesn’t block the network by itself:** 62 requests worked during it. Poor signal is the likely cause, but **unproven**, because the log didn’t record signal strength.
+- **Time limits must be enforced by the app.** Each step had a 7.5-second limit, but some requests ran for over a minute, and one for over 3 minutes.
+- **Not covered:** the phone wasn’t in deep sleep overnight, possibly because it was charging.
+
+### Time limit for a check
+
+| Situation | Limit |
+| --- | --- |
+| No network at all | Wait up to 15 seconds for one, then fail |
+| Network present but slow | Retry within the check, for up to 45 seconds in total |
+
+One timer covers the whole check, including looking up the server’s address. A check always ends before the next one starts. The log records the network type and signal strength for each check. **Unproven:** how many failures the retries avoid.
 
 ## State
 
@@ -211,7 +237,7 @@ No real capture is committed to this repository, because it is public and the ca
 
 ## Build order
 
-1. **Alarm test:** a [tiny app](alarmtest/README.md) that only records when alarms fire and whether the network works, on a locked Pixel 8a for a day and a night.
+1. **Alarm test:** done. See [the results](#what-the-alarm-test-showed).
 2. **Login test:** log in and read shifts from a computer, using `portal`.
 3. `core`, with its tests.
 4. Checks, notification and state on the phone.
