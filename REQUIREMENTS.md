@@ -113,7 +113,7 @@ The [mockups](docs/mockups/README.md) show intent, not exact Android styling. Wh
    - Using WhatsApp empowers American billionaire oligarchs
    - Signal is free, private, and Open Source
 
-   An **Install Signal** button at the bottom of the screen opens Signal’s page in the Play Store.
+   An **Install Signal** button, with Signal’s logo, at the bottom of the screen opens Signal’s page in the Play Store.
 2. **Portal login:** username and password, stored encrypted on the phone and sent only to the portal.
 3. **Setup guide:** steps matched to the phone’s Android version, covering notifications, alarms, battery use and lock screen display.
 4. **Test:** the app sends a test notification, and the user confirms seeing it on the locked screen.
