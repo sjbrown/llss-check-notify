@@ -7,12 +7,14 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.os.ParcelFileDescriptor
 import android.service.notification.StatusBarNotification
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.sjbrown.lineupwatch.core.Calendar
 import io.github.sjbrown.lineupwatch.core.Outcome
 import io.github.sjbrown.lineupwatch.core.Shift
 import io.github.sjbrown.lineupwatch.portal.CheckResult
 import io.github.sjbrown.lineupwatch.portal.Token
+import java.io.OutputStream
 import java.time.Instant
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -56,7 +58,7 @@ class CheckTest {
     private fun waitFor(what: String, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 30_000
         while (!condition()) {
-            if (System.currentTimeMillis() > end) throw AssertionError("No $what. Showing: ${title()}. State: ${watcher.state}")
+            if (System.currentTimeMillis() > end) throw AssertionError("No $what. Showing: ${title()}. On screen: ${textOnScreen()}. State: ${watcher.state}")
             Thread.sleep(100)
         }
     }
@@ -86,7 +88,7 @@ class CheckTest {
             Alarms(app).set(Instant.now().plusSeconds(2))
             waitFor("change") { title().startsWith("Calendar changed") }
             shell("input keyevent KEYCODE_WAKEUP")
-            waitFor("text on the lock screen") { isOnScreen("Calendar changed") && isOnScreen("Last checked") }
+            waitFor("text on the lock screen") { textOnScreen().run { "Calendar changed" in this && "Last checked" in this } }
         } finally {
             shell("locksettings clear --old 1234")
             shell("input keyevent KEYCODE_WAKEUP")
@@ -96,15 +98,19 @@ class CheckTest {
 
     private fun shell(command: String) {
         val output = instrumentation.uiAutomation.executeShellCommand(command)
-        ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
+        ParcelFileDescriptor.AutoCloseInputStream(output).use { it.copyTo(OutputStream.nullOutputStream()) }
     }
 
-    private fun isOnScreen(text: String): Boolean {
+    private fun textOnScreen(): String {
         val automation = instrumentation.uiAutomation
         automation.serviceInfo = automation.serviceInfo.apply {
             flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
         }
-        return automation.windows.any { it.root?.findAccessibilityNodeInfosByText(text)?.any { node -> node.isVisibleToUser } == true }
+        fun texts(node: AccessibilityNodeInfo?): List<String> = when {
+            node == null || !node.isVisibleToUser -> emptyList()
+            else -> listOfNotNull(node.text?.toString()) + (0 until node.childCount).flatMap { texts(node.getChild(it)) }
+        }
+        return automation.windows.flatMap { texts(it.root) }.joinToString(" / ")
     }
 
     @Test

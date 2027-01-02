@@ -71,8 +71,9 @@ jobs:
           arch: x86_64
           script: ./gradlew connectedDebugAndroidTest
       - name: List the tests that ran
-        # Fails if there were none.
-        run: grep -rhoE '<testcase [^>]*' */build/outputs/androidTest-results/ --include='*.xml'
+        if: always()
+        # Fails if there were none. The first lines of each failure go in the log too.
+        run: grep -rhE -A3 '<testcase |<failure' */build/outputs/androidTest-results/ --include='*.xml'
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v7
