@@ -1,0 +1,46 @@
+<!-- Made by docs/graphics/generate.js. Change it there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path
+        android:fillColor="#8B9197"
+        android:pathData="M48 4C24 4 10 22 10 48V72C10 80 15 86 23 86H25C29 86 31 84 32 81C34 77 40 75 48 75C56 75 62 77 64 81C65 84 67 86 71 86H73C81 86 86 80 86 72V48C86 22 72 4 48 4z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#4E545A"
+        android:pathData="M21 35C22 27 25 21 29 17C32 18 32 21 30.5 24C28 28 26 32 25.5 36C24 38 21 38 21 35zM75 35C74 27 71 21 67 17C64 18 64 21 65.5 24C68 28 70 32 70.5 36C72 38 75 38 75 35z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#62686E"
+        android:pathData="M24 54H72V80C72 84 66 85 64 81C62 77 56 75 48 75C40 75 34 77 32 81C30 85 24 84 24 80z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#4E545A"
+        android:pathData="M10 53H86V66H10z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#4E545A"
+        android:pathData="M28 43h40a15 15 0 0 1 15 15v3a15 15 0 0 1 -15 15h-40a15 15 0 0 1 -15 -15v-3a15 15 0 0 1 15 -15z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#B9BEC3"
+        android:pathData="M28 47h40a11 11 0 0 1 11 11v3a11 11 0 0 1 -11 11h-40a11 11 0 0 1 -11 -11v-3a11 11 0 0 1 11 -11z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.45"
+        android:pathData="M27 68L37 51H44L34 68zM39 68L49 51H52L42 68z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#000000"
+        android:fillAlpha="0.35"
+        android:pathData="M39.3 13.45h3.19a2.32 2.32 0 0 1 2.32 2.32v21.46a2.32 2.32 0 0 1 -2.32 2.32h-3.19a2.32 2.32 0 0 1 -2.32 -2.32v-21.46a2.32 2.32 0 0 1 2.32 -2.32zM53.51 13.45h3.19a2.32 2.32 0 0 1 2.32 2.32v21.46a2.32 2.32 0 0 1 -2.32 2.32h-3.19a2.32 2.32 0 0 1 -2.32 -2.32v-21.46a2.32 2.32 0 0 1 2.32 -2.32z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M39.3 9.95h3.19a2.32 2.32 0 0 1 2.32 2.32v21.46a2.32 2.32 0 0 1 -2.32 2.32h-3.19a2.32 2.32 0 0 1 -2.32 -2.32v-21.46a2.32 2.32 0 0 1 2.32 -2.32zM53.51 9.95h3.19a2.32 2.32 0 0 1 2.32 2.32v21.46a2.32 2.32 0 0 1 -2.32 2.32h-3.19a2.32 2.32 0 0 1 -2.32 -2.32v-21.46a2.32 2.32 0 0 1 2.32 -2.32z"
+        tools:ignore="VectorPath" />
+</vector>

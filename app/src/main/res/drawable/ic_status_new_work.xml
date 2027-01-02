@@ -1,0 +1,13 @@
+<!-- Made by docs/graphics/generate.js. Change it there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M48 2C22 2 7 21 7 48V69C7 78 13 84 22 84H25C29 90 37 95 48 95C59 95 67 90 71 84H74C83 84 89 78 89 69V48C89 21 74 2 48 2zM26 44h44a11 11 0 0 1 11 11v3a11 11 0 0 1 -11 11h-44a11 11 0 0 1 -11 -11v-3a11 11 0 0 1 11 -11zM28 56.5a6 8.5 0 1 0 12 0a6 8.5 0 1 0 -12 0zM56 56.5a6 8.5 0 1 0 12 0a6 8.5 0 1 0 -12 0zM43 82a5 6.5 0 1 0 10 0a5 6.5 0 1 0 -10 0zM48.69 39.5l-0.33 -6.63a0.73 0.73 0 0 1 0.84 -0.76l6.61 1.16 -0.89 -2.46a0.56 0.56 0 0 1 0.14 -0.56l7.24 -5.87 -1.64 -0.78a0.5 0.5 0 0 1 -0.27 -0.61l1.44 -4.4 -4.18 0.89a0.5 0.5 0 0 1 -0.56 -0.29l-0.81 -1.9 -3.26 3.49a0.5 0.5 0 0 1 -0.86 -0.44l1.57 -8.09 -2.51 1.46a0.5 0.5 0 0 1 -0.7 -0.21L48 8.5l-2.56 5.01a0.5 0.5 0 0 1 -0.7 0.22l-2.51 -1.47 1.57 8.1a0.5 0.5 0 0 1 -0.86 0.43l-3.26 -3.49 -0.8 1.89a0.5 0.5 0 0 1 -0.56 0.3l-4.18 -0.89 1.43 4.4a0.5 0.5 0 0 1 -0.27 0.61l-1.63 0.77 7.24 5.86a0.56 0.56 0 0 1 0.16 0.56l-0.89 2.47 6.6 -1.16a0.73 0.73 0 0 1 0.86 0.76l-0.34 6.63z"
+        tools:ignore="VectorPath" />
+</vector>

@@ -1,6 +1,6 @@
 # Mockups
 
-Screens drawn at Pixel 8a size. They show intent, not exact Android styling. If they disagree with [REQUIREMENTS.md](../../REQUIREMENTS.md), the requirements win. The disclaimer text is a placeholder.
+Screens drawn at Pixel 8a size. They show intent, not exact Android styling. If they disagree with [REQUIREMENTS.md](../../REQUIREMENTS.md), the requirements win.
 
 ## Lock screen
 

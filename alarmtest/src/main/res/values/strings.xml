@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Alarm Test</string>
+    <string name="intro">Checks whether Android wakes this phone on time. Start it, lock the phone, and leave it for a day and a night.</string>
+    <string name="start">Start test</string>
+    <string name="stop">Stop test</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="allow_battery">Allow unrestricted battery</string>
+    <string name="save_log">Save log</string>
+    <string name="clear_log">Clear log</string>
+    <string name="saved">Log saved</string>
+    <string name="save_failed">Couldn’t save the log</string>
+</resources>

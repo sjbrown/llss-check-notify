@@ -1,0 +1,46 @@
+<!-- Made by docs/graphics/generate.js. Change it there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path
+        android:fillColor="#8B9197"
+        android:pathData="M48 4C24 4 10 22 10 48V72C10 80 15 86 23 86H25C29 86 31 84 32 81C34 77 40 75 48 75C56 75 62 77 64 81C65 84 67 86 71 86H73C81 86 86 80 86 72V48C86 22 72 4 48 4z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#4E545A"
+        android:pathData="M21 35C22 27 25 21 29 17C32 18 32 21 30.5 24C28 28 26 32 25.5 36C24 38 21 38 21 35zM75 35C74 27 71 21 67 17C64 18 64 21 65.5 24C68 28 70 32 70.5 36C72 38 75 38 75 35z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#62686E"
+        android:pathData="M24 54H72V80C72 84 66 85 64 81C62 77 56 75 48 75C40 75 34 77 32 81C30 85 24 84 24 80z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#4E545A"
+        android:pathData="M10 53H86V66H10z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#4E545A"
+        android:pathData="M28 43h40a15 15 0 0 1 15 15v3a15 15 0 0 1 -15 15h-40a15 15 0 0 1 -15 -15v-3a15 15 0 0 1 15 -15z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#B9BEC3"
+        android:pathData="M28 47h40a11 11 0 0 1 11 11v3a11 11 0 0 1 -11 11h-40a11 11 0 0 1 -11 -11v-3a11 11 0 0 1 11 -11z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.45"
+        android:pathData="M27 68L37 51H44L34 68zM39 68L49 51H52L42 68z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#000000"
+        android:fillAlpha="0.35"
+        android:pathData="M50.49 31.78H44.9Q44.9 30.07 45.16 28.76Q45.39 27.43 46 26.38Q46.61 25.34 47.65 24.44Q48.55 23.69 49.22 22.96Q49.89 22.27 50.23 21.54Q50.58 20.82 50.58 20Q50.58 18.99 50.29 18.35Q50.03 17.71 49.45 17.39Q48.9 17.08 48.06 17.08Q47.39 17.08 46.78 17.39Q46.2 17.74 45.83 18.41Q45.45 19.11 45.42 20.24H38.81Q38.87 17.34 40.11 15.51Q41.33 13.68 43.42 12.84Q45.51 12 48.06 12Q50.9 12 52.96 12.87Q55.02 13.74 56.09 15.48Q57.19 17.19 57.19 19.71Q57.19 21.4 56.56 22.64Q55.92 23.86 54.87 24.93Q53.8 26.01 52.5 27.2Q51.36 28.18 50.96 29.23Q50.55 30.24 50.49 31.78ZM44.11 37.69Q44.11 36.3 45.13 35.35Q46.14 34.42 47.77 34.42Q49.36 34.42 50.38 35.35Q51.39 36.3 51.39 37.69Q51.39 39.11 50.38 40.04Q49.36 41 47.77 41Q46.14 41 45.13 40.04Q44.11 39.11 44.11 37.69Z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50.49 28.28H44.9Q44.9 26.57 45.16 25.26Q45.39 23.93 46 22.88Q46.61 21.84 47.65 20.94Q48.55 20.19 49.22 19.46Q49.89 18.77 50.23 18.04Q50.58 17.32 50.58 16.5Q50.58 15.49 50.29 14.85Q50.03 14.21 49.45 13.89Q48.9 13.58 48.06 13.58Q47.39 13.58 46.78 13.89Q46.2 14.24 45.83 14.91Q45.45 15.61 45.42 16.74H38.81Q38.87 13.84 40.11 12.01Q41.33 10.18 43.42 9.34Q45.51 8.5 48.06 8.5Q50.9 8.5 52.96 9.37Q55.02 10.24 56.09 11.98Q57.19 13.69 57.19 16.21Q57.19 17.9 56.56 19.14Q55.92 20.36 54.87 21.43Q53.8 22.51 52.5 23.7Q51.36 24.68 50.96 25.73Q50.55 26.74 50.49 28.28ZM44.11 34.19Q44.11 32.8 45.13 31.85Q46.14 30.92 47.77 30.92Q49.36 30.92 50.38 31.85Q51.39 32.8 51.39 34.19Q51.39 35.61 50.38 36.54Q49.36 37.5 47.77 37.5Q46.14 37.5 45.13 36.54Q44.11 35.61 44.11 34.19Z"
+        tools:ignore="VectorPath" />
+</vector>
