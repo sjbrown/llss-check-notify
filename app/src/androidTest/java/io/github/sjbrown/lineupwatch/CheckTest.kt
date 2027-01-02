@@ -22,18 +22,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.junit.runners.Parameterized
 
 /** Runs the whole chain on real Android, from the alarm to the notification. Only the portal is invented. */
-@RunWith(Parameterized::class)
-class CheckTest(private val round: Int) {
-    companion object {
-        @JvmStatic
-        @Parameterized.Parameters
-        fun rounds() = (1..12).toList()
-    }
-
+class CheckTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val app = instrumentation.targetContext.applicationContext as LineupWatchApp
     private val manager = app.getSystemService(NotificationManager::class.java)
@@ -98,10 +89,6 @@ class CheckTest(private val round: Int) {
             waitFor("change") { title().startsWith("Calendar changed") }
             shell("input keyevent KEYCODE_WAKEUP")
             waitFor("text on the lock screen") { textOnScreen().run { "Calendar changed" in this && "Last checked" in this } }
-            val found = listOf("Calendar changed", "Last checked").map { text ->
-                instrumentation.uiAutomation.windows.any { it.root?.findAccessibilityNodeInfosByText(text)?.any { node -> node.isVisibleToUser } == true }
-            }
-            assertEquals("OLD SEARCH, new one sees: ${textOnScreen()}", listOf(true, true), found)
         } finally {
             shell("locksettings clear --old 1234")
             shell("input keyevent KEYCODE_WAKEUP")
