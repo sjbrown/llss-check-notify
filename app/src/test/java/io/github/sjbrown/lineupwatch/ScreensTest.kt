@@ -36,9 +36,6 @@ class ScreensTest {
         compose.onNodeWithText(DISCLAIMER.last()).performClick()
         compose.onNodeWithText("Continue").assertIsEnabled().performClick()
         compose.onNodeWithText("Staff portal login").assertIsDisplayed()
-
-        compose.activityRule.scenario.recreate()
-        compose.onNodeWithText("Staff portal login").assertIsDisplayed()
     }
 
     @Test

@@ -43,6 +43,10 @@ The app shows exactly one notification and updates it in place. When several thi
 - **Swiping any other headline** hides it only until the next scheduled check time. This applies even when paused or logged out, although no check runs. After the last check of the day, the notification stays until swiped, and a swiped one returns at the next day’s first check.
 - **Sound isn’t relied on,** because instructors can’t hear a phone in a pocket. It’s allowed if Android needs it to show the notification on the lock screen.
 
+Each headline has its own [graphic](docs/graphics/README.md). All are the same ski helmet and goggles. A face behind the goggles means the app is watching, and an empty helmet means it isn’t.
+
+![Status graphics: surprised red face with a maple leaf, calm blue face, and empty helmets with a question mark, pause symbol and padlock](docs/graphics/status-graphics.png)
+
 ![Lock screen mockups: no new changes, calendar changed, changed then lost connection, connection failure, login failed, paused](docs/mockups/lock-screens.png)
 
 ## State transitions
@@ -106,7 +110,7 @@ The [mockups](docs/mockups/README.md) show intent, not exact Android styling. Wh
 
 ### First run
 
-1. **Disclaimer:** simple sentences, each with a checkbox. The user must tick them all to continue.
+1. **Disclaimer:** simple sentences, each with a checkbox. The user must tick them all to continue. It comes back before every login the user does, but not when they only mistyped the password, or when the app logs in again by itself.
    - LineupWatch can miss changes or stop working without warning
    - Checking my calendar is still my responsibility
    - If “Last checked” is old, or there’s no notification, I’ll check the calendar myself

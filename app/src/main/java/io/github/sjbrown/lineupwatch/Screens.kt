@@ -134,6 +134,12 @@ fun TodayScreen(result: CheckResult, busy: Boolean, onCheck: () -> Unit, onSaveL
             TextButton(onLogOut, Modifier.fillMaxWidth()) { Text("Log out") }
         },
     ) {
+        val status = when (val outcome = result.outcome) {
+            is Outcome.Success -> if (outcome.calendar.hasWork) Status.NEW_WORK else Status.NO_CHANGES
+            is Outcome.Failed -> Status.NO_CONNECTION
+            is Outcome.LoginStopped -> Status.LOGIN_FAILED
+        }
+        Image(painterResource(status.graphic), null, Modifier.align(Alignment.CenterHorizontally).size(144.dp))
         when (val outcome = result.outcome) {
             is Outcome.Success -> CalendarList(outcome.calendar)
             is Outcome.Failed -> Failure("Check failed: ${outcome.reason}.")
@@ -178,7 +184,7 @@ private fun EntryRow(entry: Entry, title: String, details: String?) {
 private fun Screen(title: String, bottom: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().imePadding().padding(24.dp), Arrangement.spacedBy(16.dp)) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
                 Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
                 content()
             }

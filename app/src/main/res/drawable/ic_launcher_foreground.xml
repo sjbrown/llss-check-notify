@@ -1,14 +1,46 @@
+<!-- Made by docs/graphics/generate.js. Change it there. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- A calendar with a check mark. -->
+    android:viewportWidth="180"
+    android:viewportHeight="180">
+    <group android:translateX="42" android:translateY="42">
+    <path
+        android:fillColor="#1F78B4"
+        android:pathData="M48 4C24 4 10 22 10 48V70C10 78 15 84 23 84H73C81 84 86 78 86 70V48C86 22 72 4 48 4z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#0B4269"
+        android:pathData="M21 35C22 27 25 21 29 17C32 18 32 21 30.5 24C28 28 26 32 25.5 36C24 38 21 38 21 35zM75 35C74 27 71 21 67 17C64 18 64 21 65.5 24C68 28 70 32 70.5 36C72 38 75 38 75 35z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#D5EAF8"
+        android:pathData="M24 54H72V71C72 85 62 93 48 93C34 93 24 85 24 71z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#0B4269"
+        android:pathData="M10 53H86V66H10z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#0B4269"
+        android:pathData="M28 43h40a15 15 0 0 1 15 15v3a15 15 0 0 1 -15 15h-40a15 15 0 0 1 -15 -15v-3a15 15 0 0 1 15 -15z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#08304D"
+        android:pathData="M28 47h40a11 11 0 0 1 11 11v3a11 11 0 0 1 -11 11h-40a11 11 0 0 1 -11 -11v-3a11 11 0 0 1 11 -11z"
+        tools:ignore="VectorPath" />
     <path
         android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M40,34h4v5h20v-5h4v5h6v35h-40v-35h6zM38,48v22h32v-22z" />
+        android:pathData="M30.5 60a4.5 5.5 0 1 0 9 0a4.5 5.5 0 1 0 -9 0z"
+        tools:ignore="VectorPath" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M51,67l-7,-7l2.8,-2.8l4.2,4.2l9.2,-9.2l2.8,2.8z" />
+        android:pathData="M56.5 60a4.5 5.5 0 1 0 9 0a4.5 5.5 0 1 0 -9 0z"
+        tools:ignore="VectorPath" />
+    <path
+        android:fillColor="#08304D"
+        android:pathData="M39 80C42 87.5 54 87.5 57 80C52 83 44 83 39 80z"
+        tools:ignore="VectorPath" />
+    </group>
 </vector>

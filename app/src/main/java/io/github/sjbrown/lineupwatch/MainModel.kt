@@ -1,12 +1,10 @@
 package io.github.sjbrown.lineupwatch
 
 import android.app.Application
-import android.content.Context
 import android.os.Build
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import io.github.sjbrown.lineupwatch.portal.CheckResult
 import io.github.sjbrown.lineupwatch.portal.Outcome
@@ -17,21 +15,31 @@ import java.time.ZoneId
 import kotlin.concurrent.thread
 
 /** In this first version the login is kept only in memory, until the app is closed. */
-class MainModel(application: Application) : AndroidViewModel(application) {
-    private val preferences = application.getSharedPreferences("app", Context.MODE_PRIVATE)
-    private val portal = Portal()
+class MainModel @JvmOverloads constructor(
+    application: Application,
+    private val fetch: (SavedLogin, LocalDate, ZoneId) -> CheckResult = Portal()::check,
+) : AndroidViewModel(application) {
+    enum class Screen { DISCLAIMER, LOGIN, TODAY }
+
     private var login: SavedLogin? = null
     private var checks = 0
 
-    var disclaimerAccepted by mutableStateOf(preferences.getInt(ACCEPTED, 0) >= DISCLAIMER_VERSION)
-        private set
+    /** Good for one login. A mistyped password doesn't use it up. */
+    private var disclaimerAccepted by mutableStateOf(false)
     var busy by mutableStateOf(false)
         private set
     var result by mutableStateOf<CheckResult?>(null)
         private set
 
     /** Until the first token arrives, any problem belongs on the login screen. */
-    val loginNeeded get() = result?.let { it.outcome is Outcome.LoginStopped || it.login.token == null } ?: true
+    private val loginNeeded get() = result?.let { it.outcome is Outcome.LoginStopped || it.login.token == null } ?: true
+
+    val screen
+        get() = when {
+            !loginNeeded -> Screen.TODAY
+            disclaimerAccepted -> Screen.LOGIN
+            else -> Screen.DISCLAIMER
+        }
 
     val problem
         get() = when (val outcome = result?.outcome) {
@@ -43,7 +51,6 @@ class MainModel(application: Application) : AndroidViewModel(application) {
         }
 
     fun acceptDisclaimer() {
-        preferences.edit { putInt(ACCEPTED, DISCLAIMER_VERSION) }
         disclaimerAccepted = true
     }
 
@@ -59,7 +66,7 @@ class MainModel(application: Application) : AndroidViewModel(application) {
         val number = ++checks
         thread(name = "check") {
             val zone = ZoneId.systemDefault()
-            val result = portal.check(login, LocalDate.now(zone), zone)
+            val result = fetch(login, LocalDate.now(zone), zone)
             getApplication<Application>().mainExecutor.execute {
                 if (number == checks) finish(result)
             }
@@ -70,6 +77,7 @@ class MainModel(application: Application) : AndroidViewModel(application) {
         login = result.login
         this.result = result
         busy = false
+        if (!loginNeeded) disclaimerAccepted = false
     }
 
     fun logOut() {
@@ -93,12 +101,5 @@ class MainModel(application: Application) : AndroidViewModel(application) {
             exchange.responseHeaders.forEach { (name, value) -> appendLine("$name: $value") }
             appendLine(exchange.responseBody)
         }
-    }
-
-    private companion object {
-        const val ACCEPTED = "disclaimerAccepted"
-
-        /** Raise this to ask everyone again after the wording changes. */
-        const val DISCLAIMER_VERSION = 1
     }
 }

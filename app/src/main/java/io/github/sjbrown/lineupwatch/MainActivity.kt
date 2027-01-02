@@ -19,6 +19,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
+import io.github.sjbrown.lineupwatch.MainModel.Screen
 import java.io.IOException
 
 class MainActivity : ComponentActivity() {
@@ -31,13 +32,13 @@ class MainActivity : ComponentActivity() {
             AppTheme {
                 val saveLog = rememberLauncherForActivityResult(CreateDocument("text/plain")) { it?.let(::saveLog) }
                 val result = model.result
-                when {
-                    !model.disclaimerAccepted -> DisclaimerScreen(model::acceptDisclaimer, ::installSignal)
-                    result == null || model.loginNeeded ->
-                        LoginScreen(model.busy, model.problem, model::logIn, onSaveLog = { saveLog.launch(LOG_NAME) }.takeIf { result != null })
-                    else -> {
+                val onSaveLog = { saveLog.launch(LOG_NAME) }
+                when (model.screen) {
+                    Screen.DISCLAIMER -> DisclaimerScreen(model::acceptDisclaimer, ::installSignal)
+                    Screen.LOGIN -> LoginScreen(model.busy, model.problem, model::logIn, onSaveLog.takeIf { result != null })
+                    Screen.TODAY -> {
                         BackHandler(onBack = model::logOut)
-                        TodayScreen(result, model.busy, model::check, { saveLog.launch(LOG_NAME) }, model::logOut)
+                        TodayScreen(result!!, model.busy, model::check, onSaveLog, model::logOut)
                     }
                 }
             }

@@ -123,7 +123,7 @@ Any material change to the calendar counts. Items are matched by ID and sorted, 
 
 The first successful check of the day has no earlier check to compare with, so it alerts if there is any work. “Day” is the phone’s local date.
 
-All times use the phone’s clock and time zone. Alberta stopped changing its clocks in 2026, so a device with old time zone data shows portal times an hour early. The test phone was correct.
+All times use the phone’s clock and time zone. Alberta stopped changing its clocks in 2026, so a device with old time zone data shows portal times an hour early. The test phone had the right time because it was set to Saskatchewan’s time zone (`America/Regina`).
 
 ### Guest privacy
 
@@ -191,6 +191,7 @@ The decision code is one function: **old state + event → new state**. Events a
 - One notification ID, always updated in place.
 - One channel at default importance, because Android can hide silent notifications on the lock screen.
 - Marked public, so its text shows on a locked screen.
+- The [graphic](docs/graphics/README.md) for the headline appears twice: in full color beside the text, and in one color as the status bar icon.
 - Routine updates are silent. A new change may sound or vibrate, depending on the phone’s settings.
 - Swipes and taps carry the ID of the change that was on screen. If a newer change arrived in the meantime, it stays unseen.
 - A tap goes through the app, which marks the change as seen and then opens the portal in the browser. The browser has its own login.
@@ -208,7 +209,7 @@ The decision code is one function: **old state + event → new state**. Events a
 | --- | --- |
 | `core` | Schedule, validation, comparison, state, headline. Plain Kotlin, no Android. So far: validation and comparison. |
 | `portal` | Auth0 login and GraphQL requests. Plain Kotlin with OkHttp. |
-| `app` | Alarms, notification, database (Room), encryption, screens (Jetpack Compose). So far: disclaimer, login and today’s calendar. Nothing but the accepted disclaimer is saved. |
+| `app` | Alarms, notification, database (Room), encryption, screens (Jetpack Compose). So far: disclaimer, login and today’s calendar. Nothing is saved. |
 | `alarmtest` | Throwaway [alarm test app](alarmtest/README.md), kept until the network retries are proven |
 | `replay` | Command-line tool that reads a downloaded log and repeats each decision using `core` |
 
@@ -238,7 +239,7 @@ No real capture is committed to this repository, because it is public and the ca
 ## Build order
 
 1. **Alarm test:** done. See [the results](#what-the-alarm-test-showed).
-2. **Login test:** log in and read today’s shifts on a phone, using the first version of the app. Built, but not yet tried against the real portal.
+2. **Login test:** log in and read today’s shifts on a phone, using the first version of the app. Done on January 2, 2027: a real login and the calendar took 8 seconds on a Pixel 8a, with no CAPTCHA.
 3. The rest of `core`, with its tests.
 4. Checks, notification and state on the phone.
 5. Screens and log.
