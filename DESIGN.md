@@ -80,6 +80,8 @@ Renewing a day early means a failed connection during login does no harm: the ol
 | No network, timeout or Auth0 server error | Use the old token if it still works. Otherwise a failed check, tried again next time. Once the password has been sent, it isn’t sent again in the same check. |
 | Token received, but the API rejects it too | Failed check. No new login for an hour, so the app can’t log in every minute. |
 
+“Login stopped” brings the user back to the disclaimer and login screens, and doesn’t repeat the setup. If the same user logs in, the last calendar is kept, so a change made in between is still caught.
+
 The username, password and token are encrypted with a key held in Android Keystore. Android cloud backup is turned off for the whole app.
 
 ## One check
@@ -173,18 +175,20 @@ One saved record holds everything the notification needs:
 
 | Field | Used for |
 | --- | --- |
-| Setup done | Setup mode |
+| Setup done: the user has seen the test notification | Setup mode |
 | Paused until (date) | Paused mode |
 | Login stopped | Login stopped mode |
 | Last successful check: time, date and calendar | “Last checked”, and the next comparison |
 | Unseen change: time and check ID | “Calendar changed” |
 | Failures in a row | “Last 2 connections failed” |
-| Hidden until (time) | Swiped notifications |
+| Hidden, until the next alarm | Swiped notifications |
 | Schedule and stagger | Next alarm |
 
 Off hours is worked out from the schedule and isn’t saved. The headline is worked out from this record each time and isn’t saved either.
 
-The decision code is one function: **old state + event → new state**. Events are check finished, swiped, tapped, paused, resumed, logged in, schedule changed and alarm fired.
+The decision code is a set of small functions, one for each event: **old state + event → new state**. Events are check finished, swiped, tapped, paused, resumed and alarm fired.
+
+A check that ends after the user paused or logged out is ignored.
 
 ## Notification
 
@@ -194,6 +198,7 @@ The decision code is one function: **old state + event → new state**. Events a
 - The [graphic](docs/graphics/README.md) for the headline appears twice: in full color beside the text, and in one color as the status bar icon.
 - Routine updates are silent. A new change may sound or vibrate, depending on the phone’s settings.
 - Swipes and taps carry the ID of the change that was on screen. If a newer change arrived in the meantime, it stays unseen.
+- “Last checked” comes first in the smaller text, because Android can cut off the end on a locked screen. It includes the day unless it is today.
 - A tap goes through the app, which marks the change as seen and then opens the portal in the browser. The browser has its own login.
 
 ## Log
@@ -201,15 +206,15 @@ The decision code is one function: **old state + event → new state**. Events a
 - Stored in the same database as the state. Cleaned up after each check using the limits in the requirements.
 - **Response received** shows the shifts as a list. **View source** shows the JSON.
 - **Secrets are removed before saving.** That covers the `Authorization`, `Cookie` and `Set-Cookie` headers, the login form, the token response, and login codes in URLs. The failed login page repeats the username, so every known secret is also searched for and removed from every address, header and body.
-- **Download log** saves one JSON file through Android’s file picker.
+- **Download log** saves one JSON file through Android’s file picker. Until the log screen exists, the button is on the home screen and is called **Save log**.
 
 ## Code layout
 
 | Module | Contents |
 | --- | --- |
-| `core` | Schedule, validation, comparison, state, headline. Plain Kotlin, no Android. So far: validation and comparison. |
+| `core` | Schedule, validation, comparison, state, headline. Plain Kotlin, no Android. |
 | `portal` | Auth0 login and GraphQL requests. Plain Kotlin with OkHttp. |
-| `app` | Alarms, notification, database (Room), encryption, screens (Jetpack Compose). So far: disclaimer, login and today’s calendar. Nothing is saved. |
+| `app` | Alarms, notification, database (SQLite), encryption, screens (Jetpack Compose). Still missing: the schedule and log screens, and the login page shown for a CAPTCHA. |
 | `alarmtest` | Throwaway [alarm test app](alarmtest/README.md), kept until the network retries are proven |
 | `replay` | Command-line tool that reads a downloaded log and repeats each decision using `core` |
 
@@ -230,7 +235,9 @@ Instructors download an APK and install it themselves. Nothing updates automatic
 | Decisions: every row of the headline table, first check, pause, swipe | Unit tests on `core` |
 | Portal: success, wrong password, rejected token (HTTP 500 with `UNAUTHENTICATED`), other HTTP 500, GraphQL error, timeout, unexpected page | A fake server with invented data |
 | Log has no secrets | Run every portal test, then search the saved log for the test username, password, cookies and tokens |
-| Alarms, lock screen, a full day in a pocket | By hand on a Pixel 8a |
+| Saved state, alarms, notification, log cleanup | Unit tests on `app`, with a fake portal and clock |
+| Alarm to notification, and reading it on a locked phone | On an emulator |
+| A full day in a pocket | By hand on a Pixel 8a |
 
 GitHub Actions builds the apps and runs the unit tests, lint and an emulator test on every push. The debug APK is attached to each run.
 
@@ -240,7 +247,7 @@ No real capture is committed to this repository, because it is public and the ca
 
 1. **Alarm test:** done. See [the results](#what-the-alarm-test-showed).
 2. **Login test:** log in and read today’s shifts on a phone, using the first version of the app. Done on January 2, 2027: a real login and the calendar took 8 seconds on a Pixel 8a, with no CAPTCHA.
-3. The rest of `core`, with its tests.
-4. Checks, notification and state on the phone.
+3. The rest of `core`, with its tests: done.
+4. Checks, notification and state on the phone: built. The full-day test on a Pixel 8a is next.
 5. Screens and log.
 6. A full-day trial with one or two instructors, then everyone.

@@ -1,9 +1,14 @@
+@file:UseSerializers(InstantSerializer::class, LocalDateSerializer::class)
+
 package io.github.sjbrown.lineupwatch.core
 
 import java.time.Instant
 import java.time.LocalDate
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 
 /** One day of the instructor's calendar, holding only what counts as a change. */
+@Serializable
 data class Calendar(
     val day: LocalDate,
     val shifts: List<Shift>,
@@ -19,6 +24,7 @@ sealed interface Entry {
     val end: Instant
 }
 
+@Serializable
 data class Shift(
     override val id: String,
     override val start: Instant,
@@ -31,6 +37,7 @@ data class Shift(
     val title get() = lesson?.name ?: label ?: "Shift"
 }
 
+@Serializable
 data class Lesson(
     val groupId: String?,
     val name: String?,
@@ -42,8 +49,10 @@ data class Lesson(
     val guests: List<Guest>,
 )
 
+@Serializable
 data class Guest(val name: String, val levels: List<String>)
 
+@Serializable
 data class Availability(
     override val id: String,
     override val start: Instant,

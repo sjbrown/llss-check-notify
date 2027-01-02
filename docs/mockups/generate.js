@@ -34,7 +34,7 @@ const blue='#0b5a8f',red='#b3261e',org='#b04a00',gr='#5b6168';
 const locks=[
 lock('1. No new changes','9:57',n('no_changes','No new changes','Last checked 9:57')),
 lock('2. Calendar changed','9:57',n('new_work','Calendar changed, 9:56','Last checked 9:57')),
-lock('2 + 3. Changed, then lost connection','9:59',n('new_work','Calendar changed, 9:56','Last 2 connections failed<br>Last checked 9:57')),
+lock('2 + 3. Changed, then lost connection','9:59',n('new_work','Calendar changed, 9:56','Last checked 9:57. Last 2 connections failed')),
 lock('3. Connection failure','9:56',n('no_connection','Last 2 connections failed','Last checked 9:30')),
 lock('4. Login failed','9:56',n('login_failed','Login failed, open app','Last checked 9:30')),
 lock('5. Paused','9:57',n('paused','Paused until tomorrow','Tap to make changes'))];

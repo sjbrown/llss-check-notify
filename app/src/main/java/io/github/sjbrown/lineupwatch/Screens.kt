@@ -27,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,11 +47,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import io.github.sjbrown.lineupwatch.core.Calendar
 import io.github.sjbrown.lineupwatch.core.Entry
-import io.github.sjbrown.lineupwatch.portal.CheckResult
-import io.github.sjbrown.lineupwatch.portal.Outcome
+import io.github.sjbrown.lineupwatch.core.clock
+import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.delay
 
 val DISCLAIMER = listOf(
     "LineupWatch can miss changes or stop working without warning",
@@ -89,7 +91,7 @@ fun DisclaimerScreen(onAccept: () -> Unit, onInstallSignal: () -> Unit) {
 }
 
 @Composable
-fun LoginScreen(busy: Boolean, problem: String?, onLogIn: (String, String) -> Unit, onSaveLog: (() -> Unit)?) {
+fun LoginScreen(busy: Boolean, problem: String?, onLogIn: (String, String) -> Unit, onSaveLog: () -> Unit) {
     var username by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") } // Not saveable, so Android never writes it to storage.
     val ready = !busy && username.isNotBlank() && password.isNotEmpty()
@@ -98,7 +100,7 @@ fun LoginScreen(busy: Boolean, problem: String?, onLogIn: (String, String) -> Un
         "Staff portal login",
         bottom = {
             BigButton(if (busy) "Logging in…" else "Log in", enabled = ready, onClick = submit)
-            if (onSaveLog != null) BigOutlinedButton("Save log", enabled = !busy, onClick = onSaveLog)
+            if (problem != null) BigOutlinedButton("Save log", enabled = !busy, onClick = onSaveLog)
         },
     ) {
         OutlinedTextField(
@@ -120,38 +122,95 @@ fun LoginScreen(busy: Boolean, problem: String?, onLogIn: (String, String) -> Un
             keyboardActions = KeyboardActions(onDone = { submit() }),
         )
         if (problem != null && !busy) Text(problem, color = MaterialTheme.colorScheme.error)
-        Text("Sent only to the staff portal. This test version forgets your password when you close the app.")
+        Text("Stored encrypted on this phone and sent only to the staff portal.")
     }
 }
 
+/** [onTest] sends the real notification, so the user sees exactly what checks will show. */
 @Composable
-fun TodayScreen(result: CheckResult, busy: Boolean, onCheck: () -> Unit, onSaveLog: () -> Unit, onLogOut: () -> Unit) {
+fun SetupScreen(
+    notificationsAllowed: Boolean,
+    batteryUnrestricted: Boolean,
+    onAllowNotifications: () -> Unit,
+    onAllowBattery: () -> Unit,
+    onLockScreen: () -> Unit,
+    onTest: () -> Unit,
+    onDone: () -> Unit,
+) {
+    var tested by rememberSaveable { mutableStateOf(false) }
     Screen(
-        "Today",
+        "Show on lock screen",
         bottom = {
-            BigButton(if (busy) "Checking…" else "Check again", enabled = !busy, onClick = onCheck)
-            BigOutlinedButton("Save log", enabled = !busy, onClick = onSaveLog)
-            TextButton(onLogOut, Modifier.fillMaxWidth()) { Text("Log out") }
+            BigOutlinedButton("Send test notification", enabled = notificationsAllowed) { tested = true; onTest() }
+            BigButton("I saw it on my lock screen", enabled = tested && notificationsAllowed, onClick = onDone)
         },
     ) {
-        val status = when (val outcome = result.outcome) {
-            is Outcome.Success -> if (outcome.calendar.hasWork) Status.NEW_WORK else Status.NO_CHANGES
-            is Outcome.Failed -> Status.NO_CONNECTION
-            is Outcome.LoginStopped -> Status.LOGIN_FAILED
-        }
-        Image(painterResource(status.graphic), null, Modifier.align(Alignment.CenterHorizontally).size(144.dp))
-        when (val outcome = result.outcome) {
-            is Outcome.Success -> CalendarList(outcome.calendar)
-            is Outcome.Failed -> Failure("Check failed: ${outcome.reason}.")
-            is Outcome.LoginStopped -> Failure("Login stopped: ${outcome.reason}.")
-        }
+        Step("1. Allow notifications", "Needed to show anything at all", notificationsAllowed, onAllowNotifications)
+        Step("2. Unrestricted battery", "Needed to check while the phone sleeps", batteryUnrestricted, onAllowBattery)
+        Step("3. Lock screen", "If the test doesn’t show, check these settings", null, onLockScreen)
+        Text("Then send a test, lock the phone, and press the side button. Checking starts once you’ve seen it.")
     }
 }
 
 @Composable
-private fun Failure(text: String) {
-    Text(text, color = MaterialTheme.colorScheme.error)
-    Text("Check the calendar in your browser.")
+private fun Step(title: String, why: String, done: Boolean?, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(why, style = MaterialTheme.typography.bodyMedium)
+        }
+        if (done == true) Text("Done", Modifier.padding(horizontal = 24.dp))
+        else OutlinedButton(onClick) { Text(if (done == null) "Settings" else "Allow") }
+    }
+}
+
+@Composable
+fun HomeScreen(
+    watcher: Watcher,
+    needsSetup: Boolean,
+    onCheck: () -> Unit,
+    onOpenCalendar: () -> Unit,
+    onSetup: () -> Unit,
+    onSaveLog: () -> Unit,
+    onLogOut: () -> Unit,
+) {
+    val state = watcher.state
+    var now by remember { mutableStateOf(Instant.now()) }
+    LaunchedEffect(state) {
+        while (true) {
+            now = Instant.now()
+            delay(5_000)
+        }
+    }
+    val notice = remember(state, now) { watcher.notice() }
+    val isPaused = state.isPaused(now)
+    Screen(
+        "LineupWatch",
+        bottom = {
+            BigButton(if (isPaused) "Resume" else "Pause all day", onClick = if (isPaused) watcher::resume else watcher::pause)
+            BigOutlinedButton("Open calendar", onClick = onOpenCalendar)
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
+                TextButton(onSetup) { Text("Setup") }
+                TextButton(onSaveLog) { Text("Save log") }
+                TextButton(onLogOut) { Text("Log out") }
+            }
+        },
+    ) {
+        if (needsSetup) {
+            Text("Notifications or unrestricted battery are off, so alerts may not arrive.", color = MaterialTheme.colorScheme.error)
+            OutlinedButton(onSetup) { Text("Fix it") }
+        }
+        Image(painterResource(Status.of(notice.headline).graphic), null, Modifier.align(Alignment.CenterHorizontally).size(144.dp))
+        Text(notice.title, style = MaterialTheme.typography.titleLarge)
+        Text(notice.text)
+        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            Text("Next check ${clock(remember(state, now) { watcher.nextCheck() }, now, ZoneId.systemDefault())}")
+            if (!isPaused) {
+                TextButton(onCheck, enabled = !watcher.checking) { Text(if (watcher.checking) "Checking…" else "Check now") }
+            }
+        }
+        state.lastSuccess?.calendar?.let { CalendarList(it) }
+    }
 }
 
 @Composable

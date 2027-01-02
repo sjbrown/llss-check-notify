@@ -1,15 +1,8 @@
 package io.github.sjbrown.lineupwatch
 
-import android.app.Application
 import android.os.Looper
 import io.github.sjbrown.lineupwatch.MainModel.Screen
-import io.github.sjbrown.lineupwatch.core.Calendar
-import io.github.sjbrown.lineupwatch.portal.CheckResult
-import io.github.sjbrown.lineupwatch.portal.Outcome
-import io.github.sjbrown.lineupwatch.portal.SavedLogin
-import io.github.sjbrown.lineupwatch.portal.Token
-import java.time.Instant
-import java.time.LocalDate
+import io.github.sjbrown.lineupwatch.core.Outcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -22,28 +15,19 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class MainModelTest {
-    private val token = Token("token", Instant.MAX)
-    private val works = Outcome.Success(Calendar(LocalDate.of(2026, 12, 27), emptyList(), emptyList()))
     private val wrongPassword = Outcome.LoginStopped("wrong username or password", wrongPassword = true)
-    private var outcome: Outcome = works
+    private val fake = FakeWatcher()
+    private val model = MainModel(RuntimeEnvironment.getApplication())
 
-    private val model = MainModel(RuntimeEnvironment.getApplication() as Application, { login, _, _ ->
-        val isLoggedIn = outcome !is Outcome.LoginStopped
-        CheckResult(outcome, if (isLoggedIn) login.copy(token = token) else login, emptyList())
-    })
-
-    private fun finishCheck() {
+    private fun logIn(outcome: Outcome) {
+        fake.outcome = outcome
+        model.logIn("user", "password")
         val end = System.currentTimeMillis() + 5_000
-        while (model.busy && System.currentTimeMillis() < end) {
+        while (model.loggingIn && System.currentTimeMillis() < end) {
             Thread.sleep(5)
             shadowOf(Looper.getMainLooper()).idle()
         }
-        assertFalse(model.busy)
-    }
-
-    private fun logIn() {
-        model.logIn("user", "password")
-        finishCheck()
+        assertFalse(model.loggingIn)
     }
 
     @Test
@@ -51,8 +35,10 @@ class MainModelTest {
         assertEquals(Screen.DISCLAIMER, model.screen)
         model.acceptDisclaimer()
         assertEquals(Screen.LOGIN, model.screen)
-        logIn()
-        assertEquals(Screen.TODAY, model.screen)
+        logIn(fake.calendar())
+        assertEquals(Screen.SETUP, model.screen)
+        model.finishSetup()
+        assertEquals(Screen.HOME, model.screen)
         model.logOut()
         assertEquals(Screen.DISCLAIMER, model.screen)
     }
@@ -60,31 +46,28 @@ class MainModelTest {
     @Test
     fun aMistypedPasswordDoesNotRepeatTheDisclaimer() {
         model.acceptDisclaimer()
-        outcome = wrongPassword
-        logIn()
+        logIn(wrongPassword)
         assertEquals(Screen.LOGIN, model.screen)
-        outcome = works
-        logIn()
-        assertEquals(Screen.TODAY, model.screen)
+        assertEquals("The portal says the username or password is wrong.", model.problem)
+        logIn(fake.calendar())
+        assertEquals(Screen.SETUP, model.screen)
     }
 
     @Test
     fun aLoginThatStopsWorkingLeadsBackToTheDisclaimer() {
-        model.acceptDisclaimer()
-        logIn()
-        outcome = wrongPassword
-        model.check()
-        finishCheck()
+        fake.setUp()
+        assertEquals(Screen.HOME, model.screen)
+        fake.alarm("09:54", wrongPassword)
         assertEquals(Screen.DISCLAIMER, model.screen)
+        model.acceptDisclaimer()
+        logIn(fake.calendar())
+        assertEquals("setup isn't repeated", Screen.HOME, model.screen)
     }
 
     @Test
-    fun aFailedCheckAfterLoggingInStaysOnToday() {
-        model.acceptDisclaimer()
-        logIn()
-        outcome = Outcome.Failed("timed out")
-        model.check()
-        finishCheck()
-        assertEquals(Screen.TODAY, model.screen)
+    fun aFailedCheckStaysOnHome() {
+        fake.setUp()
+        fake.alarm("09:54", Outcome.Failed("timed out"))
+        assertEquals(Screen.HOME, model.screen)
     }
 }

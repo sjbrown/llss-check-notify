@@ -1,9 +1,15 @@
+@file:UseSerializers(InstantSerializer::class)
+
 package io.github.sjbrown.lineupwatch.portal
 
+import io.github.sjbrown.lineupwatch.core.InstantSerializer
 import java.net.URLEncoder
 import java.time.Instant
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 
 /** One request and its response or error, for the log. Secrets are already removed. */
+@Serializable
 data class Exchange(
     val sentAt: Instant,
     val millis: Long,

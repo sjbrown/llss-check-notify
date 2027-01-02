@@ -1,5 +1,6 @@
 package io.github.sjbrown.lineupwatch.portal
 
+import io.github.sjbrown.lineupwatch.core.Outcome
 import io.github.sjbrown.lineupwatch.portal.FakePortal.Companion.CODE
 import io.github.sjbrown.lineupwatch.portal.FakePortal.Companion.COOKIE
 import io.github.sjbrown.lineupwatch.portal.FakePortal.Companion.ID_TOKEN
@@ -46,8 +47,8 @@ class PortalTest {
     private fun check(
         login: SavedLogin, limit: Duration = Duration.ofSeconds(20), requestLimit: Duration = Duration.ofSeconds(10),
     ): CheckResult {
-        val portal = Portal(fake.config, Clock.fixed(now, ZoneOffset.UTC), limit, requestLimit, Duration.ofMillis(20))
-        val result = portal.check(login, day, ZoneId.of("America/Denver"))
+        val portal = Portal(fake.config, Clock.fixed(now, ZoneOffset.UTC), requestLimit, Duration.ofMillis(20))
+        val result = portal.check(login, day, ZoneId.of("America/Denver"), limit)
         val log = result.exchanges.toString()
         for (secret in listOf(USERNAME, PASSWORD, TOKEN, ID_TOKEN, CODE, COOKIE, LOGIN_STATE, RESUME_STATE)) {
             assertFalse("$secret is in the log", secret in log)

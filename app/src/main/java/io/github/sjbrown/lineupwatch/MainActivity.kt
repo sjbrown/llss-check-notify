@@ -1,16 +1,19 @@
 package io.github.sjbrown.lineupwatch
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -30,20 +33,53 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             AppTheme {
-                val saveLog = rememberLauncherForActivityResult(CreateDocument("text/plain")) { it?.let(::saveLog) }
-                val result = model.result
-                val onSaveLog = { saveLog.launch(LOG_NAME) }
+                val saveLog = rememberLauncherForActivityResult(CreateDocument("application/json")) { it?.let(::saveLog) }
+                val askForNotifications = rememberLauncherForActivityResult(RequestPermission()) { allowed ->
+                    model.refresh()
+                    // Android stops asking after two refusals, so the settings are the only way left.
+                    if (!allowed) openNotificationSettings()
+                }
+                val onSaveLog = { saveLog.launch("lineupwatch-log.json") }
                 when (model.screen) {
                     Screen.DISCLAIMER -> DisclaimerScreen(model::acceptDisclaimer, ::installSignal)
-                    Screen.LOGIN -> LoginScreen(model.busy, model.problem, model::logIn, onSaveLog.takeIf { result != null })
-                    Screen.TODAY -> {
-                        BackHandler(onBack = model::logOut)
-                        TodayScreen(result!!, model.busy, model::check, onSaveLog, model::logOut)
-                    }
+                    Screen.LOGIN -> LoginScreen(model.loggingIn, model.problem, model::logIn, onSaveLog)
+                    Screen.SETUP -> SetupScreen(
+                        notificationsAllowed = model.notificationsAllowed,
+                        batteryUnrestricted = model.batteryUnrestricted,
+                        onAllowNotifications = { askForNotifications.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                        onAllowBattery = ::openBatterySettings,
+                        onLockScreen = ::openNotificationSettings,
+                        onTest = watcher::sendTest,
+                        onDone = model::finishSetup,
+                    )
+                    Screen.HOME -> HomeScreen(
+                        watcher = watcher,
+                        needsSetup = !model.notificationsAllowed || !model.batteryUnrestricted,
+                        onCheck = model::checkNow,
+                        onOpenCalendar = {
+                            watcher.seen(watcher.state.unseenChange?.id)
+                            openCalendar()
+                        },
+                        onSetup = model::openSetup,
+                        onSaveLog = onSaveLog,
+                        onLogOut = model::logOut,
+                    )
                 }
             }
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        model.refresh()
+    }
+
+    private fun openNotificationSettings() =
+        startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+
+    @SuppressLint("BatteryLife") // Checks fail in deep sleep without this. The app isn't on Google Play.
+    private fun openBatterySettings() =
+        startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:$packageName".toUri()))
 
     private fun installSignal() {
         for (link in listOf(SIGNAL_ON_PLAY, SIGNAL_WEBSITE)) {
@@ -59,7 +95,7 @@ class MainActivity : ComponentActivity() {
     private fun saveLog(uri: Uri) {
         try {
             val stream = contentResolver.openOutputStream(uri, "wt") ?: throw IOException("no stream")
-            stream.use { it.write(model.log().encodeToByteArray()) }
+            stream.use { it.write(watcher.log().encodeToByteArray()) }
             toast("Log saved")
         } catch (_: IOException) {
             toast("The log couldn’t be saved")
@@ -69,7 +105,6 @@ class MainActivity : ComponentActivity() {
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 
     private companion object {
-        const val LOG_NAME = "lineupwatch-log.txt"
         const val SIGNAL_ON_PLAY = "https://play.google.com/store/apps/details?id=org.thoughtcrime.securesms"
         const val SIGNAL_WEBSITE = "https://signal.org/install"
     }

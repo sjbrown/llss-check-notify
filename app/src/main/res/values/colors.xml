@@ -1,4 +1,9 @@
 <resources>
     <color name="icon_background">#E3F1FA</color>
     <color name="signal">#3B45FD</color>
+    <!-- The same as in docs/graphics/generate.js. -->
+    <color name="status_red">#D52B1E</color>
+    <color name="status_blue">#1F78B4</color>
+    <color name="status_gray">#8B9197</color>
+    <color name="status_amber">#E08A00</color>
 </resources>

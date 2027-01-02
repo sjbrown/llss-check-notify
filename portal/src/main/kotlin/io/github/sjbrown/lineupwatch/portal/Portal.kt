@@ -2,6 +2,7 @@ package io.github.sjbrown.lineupwatch.portal
 
 import io.github.sjbrown.lineupwatch.core.Answer
 import io.github.sjbrown.lineupwatch.core.Calendar
+import io.github.sjbrown.lineupwatch.core.Outcome
 import java.io.IOException
 import java.time.Clock
 import java.time.Duration
@@ -11,16 +12,6 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import okhttp3.OkHttpClient
-
-sealed interface Outcome {
-    data class Success(val calendar: Calendar) : Outcome
-
-    /** Nothing is known about the calendar. The next check may work. */
-    data class Failed(val reason: String) : Outcome
-
-    /** The user must log in again before any more checks. */
-    data class LoginStopped(val reason: String, val wrongPassword: Boolean) : Outcome
-}
 
 class CheckResult(
     val outcome: Outcome,
@@ -33,7 +24,6 @@ class CheckResult(
 class Portal(
     private val config: PortalConfig = PortalConfig(),
     private val clock: Clock = Clock.systemUTC(),
-    private val limit: Duration = Duration.ofSeconds(45),
     private val requestLimit: Duration = Duration.ofSeconds(15),
     private val retryPause: Duration = Duration.ofSeconds(2),
 ) {
@@ -43,8 +33,8 @@ class Portal(
      * Blocks for at most [limit]. The work runs on its own thread, because looking up a server's
      * address can't be interrupted, and took over 3 minutes in the alarm test.
      */
-    fun check(login: SavedLogin, day: LocalDate, zone: ZoneId): CheckResult {
-        val check = Check(login, day, zone)
+    fun check(login: SavedLogin, day: LocalDate, zone: ZoneId, limit: Duration): CheckResult {
+        val check = Check(login, day, zone, limit)
         val done = CountDownLatch(1)
         thread(isDaemon = true, name = "portal-check") {
             check.run()
@@ -54,7 +44,12 @@ class Portal(
         return check.finish()
     }
 
-    private inner class Check(@Volatile private var login: SavedLogin, private val day: LocalDate, private val zone: ZoneId) {
+    private inner class Check(
+        @Volatile private var login: SavedLogin,
+        private val day: LocalDate,
+        private val zone: ZoneId,
+        private val limit: Duration,
+    ) {
         private val connection = Connection(http, clock, limit, requestLimit)
         private val api = CalendarApi(config, connection)
         @Volatile private var outcome: Outcome? = null

@@ -1,8 +1,14 @@
+@file:UseSerializers(InstantSerializer::class)
+
 package io.github.sjbrown.lineupwatch.portal
 
+import io.github.sjbrown.lineupwatch.core.InstantSerializer
 import java.time.Instant
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 
 /** Everything needed to check the calendar. Contains secrets, so toString hides them. */
+@Serializable
 data class SavedLogin(
     val username: String,
     val password: String,
@@ -14,6 +20,7 @@ data class SavedLogin(
     override fun toString() = "SavedLogin([removed])"
 }
 
+@Serializable
 data class Token(val value: String, val expiresAt: Instant) {
     override fun toString() = "Token([removed], expiresAt=$expiresAt)"
 }

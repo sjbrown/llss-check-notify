@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -14,6 +15,6 @@ java {
 }
 
 dependencies {
-    implementation(libs.serialization.json)
+    api(libs.serialization.json)
     testImplementation(libs.junit)
 }
